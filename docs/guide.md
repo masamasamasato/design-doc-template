@@ -235,6 +235,11 @@ draw.io の差分は、レビューで追いにくいです。使う場合は次
 
 PlantUML で足りる図は、draw.io にしません。
 
+draw.io は試作中です。試作は [カードで支払う](business/カードで支払う/README.md) の1枚だけです。
+
+- 置き場所：`.drawio` は図を載せる Markdown と同じフォルダに、非圧縮の XML で置きます。SVG は同じ場所の `<名前>-drawio.svg` です。
+- 変換：`scripts/render-drawio.sh <ファイル>.drawio` で、draw.io Desktop の CLI が手元で SVG にします。外部のサーバーには送りません。PR で `.drawio` が変わると、ワークフロー `drawio-svg.yml` が SVG を作り直してコミットします。
+
 ## 新しいAPIと業務フローを足す手順
 
 `apis/_template` をコピーして、中身を埋めます。
