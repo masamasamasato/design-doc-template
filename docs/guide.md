@@ -235,7 +235,7 @@ draw.io の差分は、レビューで追いにくいです。使う場合は次
 
 業務フロー以外で PlantUML で足りる図は、draw.io にしません。
 
-業務フローは draw.io へ移行中です。移行済みは [ログインして商品を探す](business/ログインして商品を探す/README.md) と [カードで支払う](business/カードで支払う/README.md) です。未移行の業務フローは PlantUML のままです。
+業務フローは draw.io へ移行中です。移行済みは [ログインして商品を探す](business/ログインして商品を探す/README.md)、[カードで支払う](business/カードで支払う/README.md)、[パスキーの端末をなくす](business/パスキーの端末をなくす/README.md) です。未移行の業務フローは PlantUML のままです。
 
 - 置き場所：`.drawio` は図を載せる Markdown と同じフォルダに、非圧縮の XML で置きます。SVG は同じ場所の `<名前>-drawio.svg` です。
 - 変換：`scripts/render-drawio.sh <ファイル>.drawio` で、draw.io Desktop の CLI が手元で SVG にします。外部のサーバーには送りません。PR で `.drawio` が変わると、ワークフロー `drawio-svg.yml` が SVG を作り直してコミットします。
