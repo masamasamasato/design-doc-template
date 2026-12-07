@@ -33,7 +33,7 @@ docs/setup.md                     GitHub の設定（権限、Pages、PREVIEW_TO
 docs/design-depth.puml            README に載せる、設計書で扱う深さ
 docs/usage-flow.puml              README に載せる、ドキュメントを書く流れ
 docs/business/index.md            業務フローの入口（一覧）
-docs/business/<業務>/             業務フロー（README、flow.drawio、変更履歴.md。未移行は flow.puml）
+docs/business/<業務>/             業務フロー（README、flow.drawio、変更履歴.md）
 docs/infra/                       記入例。AWSのインフラ構成図
 apis/index.md                     API設計書の入口（一覧）
 apis/_template/                   新しいAPIを作るときにコピーする型
@@ -77,7 +77,7 @@ README は、人が読む最低限だけを書きます。ルートの README �
 
 | 深さ | 何を書くか | 図 | 例 |
 | --- | --- | --- | --- |
-| 1 業務 | 誰が何を渡し、仕事がどこまで進むか | draw.io のスイムレーン（移行中。未移行は PlantUML） | 利用者が公開し、APIが公開中にする |
+| 1 業務 | 誰が何を渡し、仕事がどこまで進むか | draw.io のスイムレーン | 利用者が公開し、APIが公開中にする |
 | 2 機能 | 画面とAPIのつながり | PlantUML のシーケンス図 | 画面が `POST /profiles/{id}/publish` を呼ぶ |
 | 3 サービスメソッド | 1つの目的を持つ処理（手順） | `flow.puml` のアクティビティ図 | 持ち主 かつ 本人確認済みかを検証する |
 
@@ -198,17 +198,17 @@ APIの設計書は `apis/<名前>/処理詳細.md` の1本です。入口の `RE
 
 ## 図の書き方
 
-図は PlantUML で書きます。業務フローは draw.io です（移行中。未移行は PlantUML）。Mermaid は使いません。`.puml` を書いて SVG に変換し、Markdown から画像で参照します。
+図は PlantUML で書きます。業務フローは draw.io です。Mermaid は使いません。`.puml` を書いて SVG に変換し、Markdown から画像で参照します。
 
 | 見せたいもの | 図 | 記入例 |
 | --- | --- | --- |
-| 業務フロー | draw.io のスイムレーン（移行中。未移行は PlantUML） | [カードで支払う](business/カードで支払う/README.md) |
+| 業務フロー | draw.io のスイムレーン | [カードで支払う](business/カードで支払う/README.md) |
 | インフラ構成 | PlantUML（awslib のアイコン） | [AWSのインフラ構成](infra/index.md) |
 | 処理の順番と分かれ道 | PlantUML のアクティビティ図 | [ログインAPIの処理フローの図](../apis/login/処理詳細.md#処理フローの図) |
 | データ | PlantUML の ER 図 | 記入例はまだありません |
 | 状態 | PlantUML の状態図 | 記入例はまだありません |
 
-未移行の業務フローの、PlantUML のスイムレーンの書き方は次のとおりです。全文は [業務フロー](business/プロフィールを公開する/flow.puml) にあります。
+業務フローは draw.io で書きます。下の PlantUML の書き方は、移行前の書き方です。
 
 ```plantuml
 |利用者|
@@ -235,7 +235,7 @@ draw.io の差分は、レビューで追いにくいです。使う場合は次
 
 業務フロー以外で PlantUML で足りる図は、draw.io にしません。
 
-業務フローは draw.io へ移行中です。移行済みは [ログインして商品を探す](business/ログインして商品を探す/README.md)、[カードで支払う](business/カードで支払う/README.md)、[パスキーの端末をなくす](business/パスキーの端末をなくす/README.md) です。未移行の業務フローは PlantUML のままです。
+業務フローは draw.io で書きます。draw.io の業務フローは次の4つ：[ログインして商品を探す](business/ログインして商品を探す/README.md)、[カードで支払う](business/カードで支払う/README.md)、[パスキーの端末をなくす](business/パスキーの端末をなくす/README.md)、[プロフィールを公開する](business/プロフィールを公開する/README.md) です。
 
 - 置き場所：`.drawio` は図を載せる Markdown と同じフォルダに、非圧縮の XML で置きます。SVG は同じ場所の `<名前>-drawio.svg` です。
 - 変換：`scripts/render-drawio.sh <ファイル>.drawio` で、draw.io Desktop の CLI が手元で SVG にします。外部のサーバーには送りません。PR で `.drawio` が変わると、ワークフロー `drawio-svg.yml` が SVG を作り直してコミットします。
@@ -298,7 +298,7 @@ brew install graphviz
 SVGにするときは、次を実行します。
 
 ```bash
-./scripts/render-puml.sh docs/business/プロフィールを公開する/flow.puml
+./scripts/render-puml.sh apis/publish-profile/flow.puml
 ```
 
 `.svg` は `.puml` と同じ場所に置きます。
