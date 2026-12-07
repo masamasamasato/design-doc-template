@@ -77,3 +77,11 @@ jobs:
 
       - name: インフラ図の等倍専用ページの印を検証する
         run: python3 scripts/check-own-page-marks.py
+
+      - name: 日本語フォントと文字幅の計測を入れる
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk python3-pil
+
+      - name: draw.io の本体の箱の1行目を検証する
+        run: python3 scripts/check-drawio-line1.py

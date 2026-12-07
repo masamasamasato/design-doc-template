@@ -239,6 +239,7 @@ draw.io の差分は、レビューで追いにくいです。使う場合は次
 
 - 置き場所：`.drawio` は図を載せる Markdown と同じフォルダに、非圧縮の XML で置きます。SVG は同じ場所の `<名前>-drawio.svg` です。
 - 変換：`scripts/render-drawio.sh <ファイル>.drawio` で、draw.io Desktop の CLI が手元で SVG にします。外部のサーバーには送りません。PR で `.drawio` が変わると、ワークフロー `drawio-svg.yml` が SVG を作り直してコミットします。
+- 本体の箱の1行目は、1行に収めます（明示の改行を入れず、12px で174px以内）。収まらないときは、1行目を短くし、削った内容を2行目へ移します。PR では `scripts/check-drawio-line1.py` が検証します。
 
 ## 新しいAPIと業務フローを足す手順
 
