@@ -1,0 +1,75 @@
+name: draw.ioをSVGに変換する
+
+on:
+  push:
+    # main は直接 push を禁止しているので、SVG は PR のブランチで作る
+    branches-ignore:
+      - main
+    paths:
+      - "**/*.drawio"
+      - "scripts/render-drawio.sh"
+      - "scripts/install-drawio.sh"
+      - ".github/workflows/drawio-svg.yml"
+
+# GITHUB_TOKEN の push は、次の workflow を起動しない。
+# [drawio-svg] は、トークンを PAT に変えたときもループしないための印。
+permissions:
+  contents: write
+
+concurrency:
+  group: drawio-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    if: ${{ !contains(github.event.head_commit.message, '[drawio-svg]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: リポジトリを取得する
+        uses: actions/checkout@v4
+
+      - name: 日本語フォントと画面の無い環境用のXを入れる
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk xvfb
+
+      - name: draw.ioを入れる
+        run: ./scripts/install-drawio.sh
+
+      - name: すべての.drawioをSVGにする
+        id: render
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(git -c core.quotepath=false ls-files '*.drawio')
+          # 元の .drawio が消えた SVG は消す
+          while IFS= read -r svg; do
+            [[ -z "$svg" ]] && continue
+            if [[ ! -f "${svg%-drawio.svg}.drawio" ]]; then
+              git rm -q -- "$svg"
+              echo "削除: $svg"
+            fi
+          done < <(git -c core.quotepath=false ls-files '*-drawio.svg')
+          if ((${#files[@]} > 0)); then
+            ./scripts/render-drawio.sh "${files[@]}"
+          fi
+
+      - name: SVGをコミットする
+        run: |
+          set -euo pipefail
+          git add -A -- '*-drawio.svg'
+          if git diff --cached --quiet; then
+            echo "SVGの差分はありません"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "draw.ioの図をSVGに更新 [drawio-svg]"
+          for attempt in 1 2 3 4; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            sleep $((attempt * 2))
+          done
+          echo "push に失敗しました" >&2
+          exit 1
