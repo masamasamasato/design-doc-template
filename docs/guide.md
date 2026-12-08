@@ -30,7 +30,7 @@ AGENTS.md                         コーディングエージェントへの案�
 CLAUDE.md                         Claude Code 向け。AGENTS.md を読む
 用語集.md                         APIで使う言葉（1か所にまとめる）
 docs/guide.md                     書き方と自動化（AI向け）
-docs/setup.md                     GitHub の設定（権限、Pages、PREVIEW_TOKEN）
+docs/setup.md                     GitHub の設定（権限、Pages）
 docs/design-depth.drawio          README に載せる、設計書で扱う深さ
 docs/usage-flow.drawio            README に載せる、ドキュメントを書く流れ
 docs/business/index.md            業務フローの入口（一覧）
@@ -79,7 +79,7 @@ README は、人が読む最低限だけを書きます。ルートの README �
 | 深さ | 何を書くか | 図 | 例 |
 | --- | --- | --- | --- |
 | 1 業務 | 誰が何を渡し、仕事がどこまで進むか | draw.io のスイムレーン | 利用者が公開し、APIが公開中にする |
-| 2 機能 | 画面とAPIのつながり | PlantUML のシーケンス図 | 画面が `POST /profiles/{id}/publish` を呼ぶ |
+| 2 機能 | 画面とAPIのつながり | draw.io のシーケンス図 | 画面が `POST /profiles/{id}/publish` を呼ぶ |
 | 3 サービスメソッド | 1つの目的を持つ処理（手順） | draw.io の処理フロー図（`flow.drawio`） | 持ち主 かつ 本人確認済みかを検証する |
 
 深さ3の文は、次の形にします。
@@ -190,24 +190,23 @@ APIの設計書は `apis/<名前>/処理詳細.md` の1本です。入口の `RE
 ### やってはいけないこと
 
 - 深さ3より細かいロジックを、設計書に写さない。
-- 図の中身を、PlantUML.com や Kroki に送らない。
-- 図に Mermaid を使わない。PlantUML（業務フロー、インフラ構成図、API の処理フロー図の一部は draw.io）で書き、SVG を Markdown から参照する。
-- PlantUML で URL を `!include` しない。アイコンは jar 同梱の `<awslib/...>` を使う。
+- 図の中身を、外部の変換サーバーに送らない。
+- 図に Mermaid を使わない。draw.io で書き、SVG を Markdown から参照する。
 - PRタイトルを `fix` や `feat:` にしない。何をどう変えたかを日本語で書く。例：`公開時に本人確認を追加`。
 - draw.io を変えたのに、変更前と変更後のスクリーンショットを貼らない。
 - PR本文の「概要」を3行以上にしない。補足や具体例は、閉じた details に入れる。
 
 ## 図の書き方
 
-図は PlantUML で書きます。業務フロー、インフラ構成図、API の処理フロー図の一部は draw.io です。Mermaid は使いません。`.puml` か `.drawio` を書いて SVG に変換し、Markdown から画像で参照します。
+図はすべて draw.io で書きます。Mermaid は使いません。`.drawio` を書いて SVG に変換し、Markdown から画像で参照します。
 
 | 見せたいもの | 図 | 記入例 |
 | --- | --- | --- |
 | 業務フロー | draw.io のスイムレーン | [カードで支払う](business/カードで支払う/README.md) |
 | インフラ構成 | draw.io の構成図 | [AWSのインフラ構成](infra/index.md) |
 | 処理の順番と分かれ道 | draw.io の処理フロー図（`flow.drawio`） | [ログインAPIの処理フローの図](../apis/login/処理詳細.md#処理フローの図) |
-| データ | PlantUML の ER 図 | 記入例はまだありません |
-| 状態 | PlantUML の状態図 | 記入例はまだありません |
+| データ | draw.io の ER 図 | 記入例はまだありません |
+| 状態 | draw.io の状態図 | 記入例はまだありません |
 
 ### 構成図の書き方
 
@@ -232,12 +231,10 @@ APIの設計書は `apis/<名前>/処理詳細.md` の1本です。入口の `RE
 
 ### draw.io を使うとき
 
-draw.io の差分は、レビューで追いにくいです。使う場合は次の2つを守ります。
+draw.io の差分は、レビューで追いにくいです。次の2つを守ります。
 
 - `.drawio` ファイルもリポジトリに入れる。
 - PRに、変更前と変更後のスクリーンショットを貼る。
-
-業務フロー、インフラ構成図、API の処理フロー図の一部以外で、PlantUML で足りる図は draw.io にしません。
 
 - 置き場所：`.drawio` は図を載せる Markdown と同じフォルダに、非圧縮の XML で置きます。SVG は同じ場所の `<名前>-drawio.svg` です。
 - 変換：`scripts/render-drawio.sh <ファイル>.drawio` で、draw.io Desktop の CLI が手元で SVG にします。外部のサーバーには送りません。PR で `.drawio` が変わると、ワークフロー `drawio-svg.yml` が SVG を作り直してコミットします。
@@ -274,32 +271,28 @@ cp -a tests/_template tests/予約を確定する
 
 ## 図の変換とローカルプレビュー
 
-図は、自分のマシンと GitHub Actions の中だけで変換します。PlantUML.com や Kroki には、図の中身を送りません。
+図は、自分のマシンと GitHub Actions の中だけで変換します。外部の変換サーバーには、図の中身を送りません。
 
 ### 1. 変換ツールを入れる
 
-Java と Graphviz が必要です。日本語の図には、Noto CJK フォントがあると字形が揃います。
+draw.io Desktop が必要です。`scripts/render-drawio.sh` は、PATH にある `drawio` コマンドを探します。日本語の図には、Noto CJK フォントがあると字形が揃います。
 
-Ubuntu / Debian:
+Ubuntu / Debian（amd64）:
 
 ```bash
-sudo apt-get install -y default-jre-headless graphviz fonts-noto-cjk
-./scripts/install-plantuml.sh
+sudo apt-get install -y fonts-noto-cjk
 ./scripts/install-drawio.sh
 ```
 
+`scripts/install-drawio.sh` は、draw.io Desktop 32.8.0 の deb を、draw.io Desktop の公式リリースページから入れます。ダウンロードするのは変換ツールだけで、図の中身は送りません。画面の無いマシンでは、`sudo apt-get install -y xvfb` も入れます。
+
 macOS:
 
+[draw.io Desktop のリリースページ](https://github.com/jgraph/drawio-desktop/releases)から dmg を入れたあと、実行ファイルを `drawio` という名前で PATH に通します。
+
 ```bash
-brew install --cask temurin
-brew install graphviz
-./scripts/install-plantuml.sh
 sudo ln -s /Applications/draw.io.app/Contents/MacOS/draw.io /usr/local/bin/drawio
 ```
-
-`scripts/install-plantuml.sh` は、PlantUML 1.2026.10 の jar を `tools/plantuml.jar` に置きます。ダウンロードするのは変換ツールだけで、図のテキストは送りません。
-
-draw.io の図を SVG にするには、draw.io Desktop も入れます。`scripts/render-drawio.sh` は、PATH にある `drawio` コマンドを探します。`scripts/install-drawio.sh` は、Ubuntu / Debian（amd64）用で、draw.io Desktop 32.8.0 の deb を、draw.io Desktop の公式リリースページから入れます。macOS では、[draw.io Desktop のリリースページ](https://github.com/jgraph/drawio-desktop/releases)から dmg を入れたあと、上のコマンドで実行ファイルを `drawio` という名前で PATH に通します。
 
 SVGにするときは、次を実行します。
 
@@ -313,19 +306,16 @@ SVG は `.drawio` と同じ場所の `<名前>-drawio.svg` です。PR で `.dra
 
 推奨拡張は `.vscode/extensions.json` に書いてあります。
 
-- PlantUML（`jebbs.plantuml`）
+- Draw.io Integration（`hediet.vscode-drawio`）
 - Markdown Preview Enhanced（`shd101wyy.markdown-preview-enhanced`）
 
-ワークスペース設定で、プレビューはローカル変換です。
-
-- `plantuml.render` は `Local`、`plantuml.server` は空です。`.puml` を開いて `Alt+D`（Mac は `Option+D`）でプレビューします。
-- Markdown Preview Enhanced の `plantumlServer` も空です。空のときだけ、`tools/plantuml.jar` を使います。ここに URL を書くと、図の中身がそのサーバーへ送られます。
-- jar が見つからないときは、`markdown-preview-enhanced.plantumlJarPath` を `tools/plantuml.jar` の絶対パスに変えます。`scripts/install-plantuml.sh` が絶対パスを表示します。
-- Kroki と WebSequenceDiagrams の送信先は `127.0.0.1:9` にしてあります。この2つの記法は使いません。
+- `.drawio` を開くと、Draw.io Integration が draw.io の編集画面で開きます。拡張に入っているオフライン版を使うので、図の中身は外へ送られません。
+- XML のまま直したいときは、`View: Reopen Editor With...` でテキストエディタに切り替えます。
+- Markdown Preview Enhanced の Kroki と WebSequenceDiagrams の送信先は `127.0.0.1:9` にしてあります。この2つの記法は使いません。
 
 ### 3. mkdocs serve で見る
 
-サイトは MkDocs Material です。PlantUML と draw.io から作った SVG を表示します。図を押すと、拡大できる窓が開きます。検索は日本語です。
+サイトは MkDocs Material です。draw.io から作った SVG を表示します。図を押すと、拡大できる窓が開きます。検索は日本語です。
 
 <details markdown>
 <summary>AI向け：図の拡大窓</summary>
@@ -365,55 +355,34 @@ Material for MkDocs は 2027-05-05 まで保守されます。起動時の案内
 source .venv/bin/activate
 pip install -r requirements.txt -r requirements-pdf.txt
 python -m playwright install chromium   # 初回だけ。Linux で足りないライブラリがあるときは --with-deps を付ける
-./scripts/render-changed.sh --all       # .puml を変えたときだけ。図の SVG を作り直す
 ./scripts/build-pdf.sh
 ```
 
 - MkDocs のサイトを作り、ヘッドレスの Chromium で印刷します。見た目はサイトと同じで、ヘッダー、ナビゲーション、検索、フッター、コピーボタンを消します。下にページ番号が入ります。
 - 日本語のフォントに Noto Sans CJK JP を使います。Linux では `fonts-noto-cjk` を入れます。
-- 図は、手元にある SVG を使います。Actions では、毎回 `.puml` から SVG を作り直してから PDF にします。
+- 図は、コミット済みの SVG（`<名前>-drawio.svg`）を使います。`.drawio` を変えたときは、先に `scripts/render-drawio.sh` で作り直します。PR では `drawio-svg.yml` が作ってコミットします。
 - 図が欠けているとき（`mkdocs build --strict` の警告や、読み込めない画像）は、PDF を作らずに失敗します。
 - PDF には、人が読む内容だけを入れます。このページ（`docs/guide.md`）、GitHub の設定（`docs/setup.md`）、summary が「AI向け：」で始まる details は入れません。この2ページへのリンクも消します。
 - A4 縦の幅と高さに収めると 75% より小さくなる図と、原稿の画像に等倍専用ページの印（クラス `pdf-own-page`）を付けた図（インフラ構成の図）は、図の大きさに合わせた用紙の1ページに、等倍で載せます。図の直前の見出しと導入文も、そのページの図の上に載せます。見出しが無いときは、ページと節の名前に「（つづき）」を付けて入れます。本文は A4 縦のままです。大きい図のページは画面で拡大して見ます。印刷するときは「用紙に合わせる」にします。「カードで支払う」の業務フローの図のページは 1771×1823mm（A0 より大きい）で、ふつうの用紙には読める大きさで印刷できません。
 - 文書の最後（図だけのページの前も）で、数行だけが次のページにはみ出すときは、まず余白と行間を詰めて、本文は10.5ptのまま前のページに入れます。それでも収まらないときは、その文書だけ字を少し小さく（10pt か 9.5pt）して収めます。
 - A4 の本文に載せる図で、前のページが大きく空くときは、図を少し縮めるか、文字の無い行で図を分けて詰めます。前のページがほぼ空のときは、本文に置く図の下限（75%）まで縮めて詰めます。
-- PDF の中に無いページや `.puml` へのリンクは、GitHub のファイルを指します。
+- PDF の中に無いページや `.drawio` へのリンクは、GitHub のファイルを指します。
 
 ## 自動化
 
 | いつ | 何をする |
 | --- | --- |
-| `main` 以外のブランチへ `.puml` を push したとき | Actions の中で SVG に変換し、同じ場所へコミットする。`main` は直接 push を禁止しているので、SVG は PR のブランチで作る |
-| PRで図が変わったとき | 変わった図を PR コメントに出す。追記と修正は「### 追記した図：パス」「### 修正した図：パス」の見出しの下に、変換した SVG を閉じずに画像で載せる。消した図は、最後の「### 削除した図」にパスだけ並べる。PRで足した・変えた部分は赤く描き、消したものは図の下に文字で並べる（`PREVIEW_TOKEN` が無いときはリンクだけで、色は付かない）。説明文は出さない。図は Actions の中だけで SVG にし、外部のサーバーへ送らない。コメントに画像が出ないときは、各図の「SVGを開く」から開く。SVG は一覧に出さず、元の `.puml` のパスで出す。リネームは削除と追記として出す。PNG は、その実行のアーティファクト `plantuml-png` にあり、Actions の実行ページから開く |
-| PRを開いた・push したとき | 変わったドキュメント（`.md`、`.puml`）を「追記ドキュメント」「修正ドキュメント」「削除ドキュメント」に分けて、PR コメントと Job Summary に出す。追記と修正は公開ページへのリンク、削除はリンクなしのパス、無いときは「なし」。SVG と `変更履歴.md` は出さない。リネームは削除と追記として出す。リンク先は公開サイト（main を公開したページ）で、マージして公開されるまでは、追記したページは開けず、修正したページは前の内容。コメントは、先頭の「## 変更したドキュメント」と、その下の3つの見出し（###）と一覧だけ |
+| `main` 以外のブランチへ `.drawio` を push したとき | Actions の中で draw.io Desktop の CLI を使い、すべての `.drawio` を SVG（`<名前>-drawio.svg`）に変換して、同じ場所へコミットする。消した `.drawio` の SVG は消す。`main` は直接 push を禁止しているので、SVG は PR のブランチで作る |
+| PRを開いた・push したとき | 変わったドキュメント（`.md`、`.drawio`）を「追記ドキュメント」「修正ドキュメント」「削除ドキュメント」に分けて、PR コメントと Job Summary に出す。追記と修正は公開ページへのリンク、削除はリンクなしのパス、無いときは「なし」。SVG と `変更履歴.md` は出さない。リネームは削除と追記として出す。リンク先は公開サイト（main を公開したページ）で、マージして公開されるまでは、追記したページは開けず、修正したページは前の内容。コメントは、先頭の「## 変更したドキュメント」と、その下の3つの見出し（###）と一覧だけ |
 | `main` へマージしたとき | 変わった `apis/<名前>/変更履歴.md` と `docs/business/<業務>/変更履歴.md` と `tests/<名前>/変更履歴.md` の、マージした日の見出しの下に1行足す。マージした PR は、push されたコミットから探す。`main` へは、ルールの例外にしたデプロイキー（Secret `CHANGELOG_DEPLOY_KEY`）で push し、その push でサイトが公開し直される。同じ3つの分類の一覧を Job Summary に出す |
-| `main` へ push したとき、または手動で実行したとき | `.puml` から SVG を作り直し、`scripts/build-pdf.sh` で PDF を作り、アーティファクト `design-doc-pdf` に置く（30日）。Pages の設定に関係なく動く。PDF を作る仕組み（`scripts/build-pdf.*`、`requirements-pdf.txt`、`pdf.yml`）を変えた PR でも作って検証する |
-| `main` へ push したとき、または手動で実行したとき | MkDocs Material を GitHub Pages へ公開する。Pages が使えないときは、公開を飛ばさずジョブを失敗にする |
+| `main` へ push したとき、または手動で実行したとき | コミット済みの SVG を使い、`scripts/build-pdf.sh` で PDF を作り、アーティファクト `design-doc-pdf` に置く（30日）。Pages の設定に関係なく動く。PDF を作る仕組み（`scripts/build-pdf.*`、`requirements-pdf.txt`、`pdf.yml`）を変えた PR でも作って検証する |
+| `main` へ push したとき、または手動で実行したとき | コミット済みの SVG を使い、MkDocs Material を GitHub Pages へ公開する。Pages が使えないときは、公開を飛ばさずジョブを失敗にする |
 | PRを開いた・push したとき | `scripts/update-toc.py --check` で、目次が見出しとずれていないかを検証する。ずれていたら失敗し、直すコマンドを出す |
 | PRを開いた・push したとき | gitleaks で、PR のコミットにトークンや鍵が無いかを探す。見つかったら失敗する。ドキュメントのダミー値の例外は `.gitleaks.toml` に、値ごとに書く |
 | PRを開いた・タイトルを変えたとき | タイトルが日本語で、`fix` などの接頭辞でないことを確認する |
 | PRを開いた・本文を変えた・push した・開き直したとき | ベースブランチの `scripts/check-pr-body.py` で本文の形を検証する。「## 概要」より前はコメントと空行だけ、「## 概要」（## だけ）がコメントと空行を除いて1〜2行、「## 判断してほしい点」が番号付きの行か「なし」、それより後は閉じた details の中だけ（外は空行・コメントと、details が続く見出しのみ）、details に `open` 属性が無いこと。テンプレートのままは失敗。bot（user.type が Bot）が作るPRは対象外 |
 
-PRコメントの赤い図は、`scripts/highlight-puml-diff.py` が作ります。比較元のブランチと PR の `.puml` を行ごとに比べ、足した・変えた行に色の指定を付けた一時コピーを、Actions の中で SVG にします。リポジトリにコミットする SVG は、ふだんの色のままです。
-
-| 行の種類 | コメントの図でどうなるか |
-| --- | --- |
-| アクティビティ `:処理;`（複数行も） | 背景を薄い赤、枠を赤くする |
-| 分岐・繰り返し `if` `elseif` `while` `repeat while` `switch` | ひし形を薄い赤にする |
-| ノート `note right: …`、`note … end note` | ノートを薄い赤にする |
-| 矢印 `-> ラベル;`、`A -> B : メッセージ` | 線とラベルを赤くする |
-| 要素の宣言 `participant` `class` `component` など | 背景を薄い赤にする。クラスの中の行を変えたときは、クラスごと赤くする |
-| `else` `endif` `start` `stop` スイムレーン `skinparam` `title` など | 色を付けない。コメントの「色は付けていませんが、図の形には入っています」に出す |
-
-- 消した行は図に出せないため、「消したもの」として図の下に並べます。変えた行は「変えたもの（前 → 後）」にも出ます。
-- 並べ替えただけの行（同じ文が比較元にも PR にもある行）は、足した・変えた・消したにしません。
-- 新しい図は全体が新しいため、色を付けません。名前を変えた図も、追記した図と削除した図として扱います。
-- 図を消しただけの PR にも、「削除した図」のコメントを付けます。
-- `#pink :処理;` のような古い書き方の色は、赤くするときに外します。
-- 色を付けると変換できない図は、警告を出して、ふだんの色で載せます。
-- Actions の成果物 PNG も、赤くした図です。
-
-SVGのコミットメッセージには `[plantuml-svg]` が付きます。`GITHUB_TOKEN` による push は、次の workflow を起動しません。図の変換が無限に繰り返されないためです。
+SVGのコミットメッセージには `[drawio-svg]` が付きます。`GITHUB_TOKEN` による push は、次の workflow を起動しません。図の変換が無限に繰り返されないためです。
 
 `apis/<名前>/変更履歴.md` と `docs/business/<業務>/変更履歴.md` と `tests/<名前>/変更履歴.md` は、`main` へマージしたときに自動で行が足されます。人は手で書きません。ファイルの先頭は「# 変更履歴」の1行だけにし、書き方の説明はファイルに書かず、このページだけに置きます。
 
