@@ -13,7 +13,7 @@
 
 セッションやトランザクションを自前で持ち、コンテナでAPIを動かしたいときに選びます。ログインと商品のAPIを動かす例です。
 
-![ECSとRDS、画面はCloudFront](構成図.svg){: .pdf-own-page }
+![ECSとRDS、画面はCloudFront](構成図-drawio.svg){: .pdf-own-page }
 
 要求は、図の中央を上から下へ流れます。
 
