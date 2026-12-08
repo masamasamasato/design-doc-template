@@ -68,4 +68,4 @@
 
 時間がかかる処理を、受け付けのあとで実行したいときに選びます。APIは受け付けだけを返し、後段で処理します。
 
-![非同期処理（SQSとEventBridge）](非同期処理.svg){: .pdf-own-page }
+![非同期処理（SQSとEventBridge）](非同期処理-drawio.svg){: .pdf-own-page }
