@@ -285,6 +285,7 @@ Ubuntu / Debian:
 ```bash
 sudo apt-get install -y default-jre-headless graphviz fonts-noto-cjk
 ./scripts/install-plantuml.sh
+./scripts/install-drawio.sh
 ```
 
 macOS:
@@ -293,9 +294,12 @@ macOS:
 brew install --cask temurin
 brew install graphviz
 ./scripts/install-plantuml.sh
+sudo ln -s /Applications/draw.io.app/Contents/MacOS/draw.io /usr/local/bin/drawio
 ```
 
 `scripts/install-plantuml.sh` は、PlantUML 1.2026.10 の jar を `tools/plantuml.jar` に置きます。ダウンロードするのは変換ツールだけで、図のテキストは送りません。
+
+draw.io の図を SVG にするには、draw.io Desktop も入れます。`scripts/render-drawio.sh` は、PATH にある `drawio` コマンドを探します。`scripts/install-drawio.sh` は、Ubuntu / Debian（amd64）用で、draw.io Desktop 32.8.0 の deb を、draw.io Desktop の公式リリースページから入れます。macOS では、[draw.io Desktop のリリースページ](https://github.com/jgraph/drawio-desktop/releases)から dmg を入れたあと、上のコマンドで実行ファイルを `drawio` という名前で PATH に通します。
 
 SVGにするときは、次を実行します。
 
