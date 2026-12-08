@@ -190,7 +190,7 @@ APIの設計書は `apis/<名前>/処理詳細.md` の1本です。入口の `RE
 
 - 深さ3より細かいロジックを、設計書に写さない。
 - 図の中身を、PlantUML.com や Kroki に送らない。
-- 図に Mermaid を使わない。PlantUML（業務フローは draw.io）で書き、SVG を Markdown から参照する。
+- 図に Mermaid を使わない。PlantUML（業務フローとインフラ構成図は draw.io）で書き、SVG を Markdown から参照する。
 - PlantUML で URL を `!include` しない。アイコンは jar 同梱の `<awslib/...>` を使う。
 - PRタイトルを `fix` や `feat:` にしない。何をどう変えたかを日本語で書く。例：`公開時に本人確認を追加`。
 - draw.io を変えたのに、変更前と変更後のスクリーンショットを貼らない。
@@ -198,7 +198,7 @@ APIの設計書は `apis/<名前>/処理詳細.md` の1本です。入口の `RE
 
 ## 図の書き方
 
-図は PlantUML で書きます。業務フローは draw.io です。Mermaid は使いません。`.puml` を書いて SVG に変換し、Markdown から画像で参照します。
+図は PlantUML で書きます。業務フローとインフラ構成図は draw.io です。Mermaid は使いません。`.puml` を書いて SVG に変換し、Markdown から画像で参照します。
 
 | 見せたいもの | 図 | 記入例 |
 | --- | --- | --- |
@@ -307,7 +307,7 @@ SVGにするときは、次を実行します。
 
 ### 3. mkdocs serve で見る
 
-サイトは MkDocs Material です。PlantUML から作った SVG を表示します。図を押すと、拡大できる窓が開きます。検索は日本語です。
+サイトは MkDocs Material です。PlantUML と draw.io から作った SVG を表示します。図を押すと、拡大できる窓が開きます。検索は日本語です。
 
 <details markdown>
 <summary>AI向け：図の拡大窓</summary>
