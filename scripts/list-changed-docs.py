@@ -5,9 +5,9 @@ PR コメントと Job Summary の両方に、同じ本文を使う。
 
 - 分け方は git diff --name-status --no-renames の A（追記）・M と T（修正）・D（削除）。
   リネームは、元のパスの削除と、新しいパスの追記として出す。
-- 対象は .md と .puml / .plantuml。SVG（.puml から自動で作る）と 変更履歴.md（マージ後に自動で足す）は出さない。
+- 対象は .md と .drawio。SVG（.drawio から自動で作る）と 変更履歴.md（マージ後に自動で足す）は出さない。
 - 追記と修正は、公開ページ（GitHub Pages の MkDocs サイト）へのリンクにする。
-  .puml は、その図の SVG を載せているページへリンクする。
+  .drawio は、その図の SVG を載せているページへリンクする。
   削除は公開ページが無いので、リンクなしのパスにする。
 
 使い方: list-changed-docs.py <比較元> <比較先>
@@ -25,7 +25,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
-DOC_SUFFIXES = (".md", ".puml", ".plantuml")
+DOC_SUFFIXES = (".md", ".drawio")
 # MkDocs の原稿（scripts/prepare-docs.sh がリンクを作るもの）
 PUBLISHED_FILES = ("README.md", "用語集.md")
 PUBLISHED_DIRS = ("docs/", "apis/", "tests/")
@@ -80,10 +80,10 @@ def md_page(path: str) -> str:
 
 
 def diagram_page(path: str) -> str | None:
-    """.puml の SVG を載せているページを探す。README を先に見る"""
+    """.drawio の SVG（<名前>-drawio.svg）を載せているページを探す。README を先に見る"""
     p = ROOT / path
     folder = p.parent
-    svg = p.with_suffix(".svg").name
+    svg = p.with_name(p.stem + "-drawio.svg").name
     candidates = sorted(folder.glob("*.md"), key=lambda f: (f.name != "README.md", f.name))
     for wanted in (svg, p.name):
         for md in candidates:

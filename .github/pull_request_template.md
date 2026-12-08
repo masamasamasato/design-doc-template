@@ -39,7 +39,7 @@ fix、feat、chore などの接頭辞は不可。
 <summary>確かめたこと</summary>
 
 - [ ] 深さ3（サービスメソッド）より細かいロジックを書いていない
-- [ ] 図はローカル変換の PlantUML である（Mermaid は使わない）
+- [ ] 図は draw.io の `.drawio` で描き、SVG は `drawio-svg.yml` が作ったものである（Mermaid は使わない）
 - [ ] draw.io を変えた場合は、変更前と変更後のスクリーンショットをこの中に貼った
 - [ ] `mkdocs build --strict` が通った
 - [ ] CommonMark で変換して、生の `**` が0個だった
