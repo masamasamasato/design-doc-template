@@ -128,7 +128,8 @@ def check_label_break(cells) -> list[str]:
             continue
         lines = [x.strip() for x in v.split("\n") if x.strip()]
         for a, b in zip(lines, lines[1:]):
-            if (a.endswith("で") and b.startswith("ない")) or (a.endswith("し") and b.startswith("ない")):
+            if ((a.endswith("で") and b.startswith("ない")) or (a.endswith("し") and b.startswith("ない"))
+                    or (a.endswith("て") and b.startswith("いない"))):
                 bad.append(f"{i}：矢印ラベル「{a}／{b}」が単語の途中で改行されている")
     return bad
 
