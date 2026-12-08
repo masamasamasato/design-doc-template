@@ -51,30 +51,9 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      - name: Javaを入れる
-        if: steps.pages.outcome == 'success'
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      - name: Graphvizと日本語フォントを入れる
-        if: steps.pages.outcome == 'success'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y graphviz fonts-noto-cjk
-
-      - name: plantuml.jarを入れる
-        if: steps.pages.outcome == 'success'
-        run: ./scripts/install-plantuml.sh
-
       - name: Pythonの依存を入れる
         if: steps.pages.outcome == 'success'
         run: python -m pip install -r requirements.txt
-
-      - name: 図をローカルでSVGにする
-        if: steps.pages.outcome == 'success'
-        run: ./scripts/render-changed.sh --all >/dev/null
 
       - name: 原稿へのリンクを作る
         if: steps.pages.outcome == 'success'

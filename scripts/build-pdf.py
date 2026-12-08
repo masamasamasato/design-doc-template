@@ -188,7 +188,7 @@ PDF_OPTIONS = dict(
 
 
 def source_base() -> str:
-    """PDF の外へ出るリンク（.puml や nav に無いページ）の行き先にする、GitHub のファイルのURLのもと。
+    """PDF の外へ出るリンク（.drawio や nav に無いページ）の行き先にする、GitHub のファイルのURLのもと。
 
     ワークフローでは GITHUB_SERVER_URL・GITHUB_REPOSITORY と、PDF_SOURCE_REF（無ければ GITHUB_SHA）から作る。
     手元では git remote と HEAD から作る。

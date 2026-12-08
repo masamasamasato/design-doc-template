@@ -7,8 +7,8 @@
 #   scripts/build-pdf.sh
 # 先に要るもの: requirements.txt と requirements-pdf.txt の Python の依存、
 #   Chromium（python -m playwright install chromium）、日本語フォント（Noto Sans CJK JP）。
-# 図は、いま手元にある SVG を使う。.puml を変えたあとは、先に scripts/render-changed.sh --all で作り直す
-#   （ワークフロー pdf.yml は、毎回これで作り直してから PDF にする）。
+# 図は、コミット済みの SVG（<名前>-drawio.svg）を使う。.drawio を変えたあとは、先に
+#   scripts/render-drawio.sh <ファイル>.drawio で作り直す（PR では drawio-svg.yml が作ってコミットする）。
 # 図が欠けているとき（mkdocs build --strict の警告や、読み込めない画像）は、PDF を作らずに失敗する。
 set -euo pipefail
 
