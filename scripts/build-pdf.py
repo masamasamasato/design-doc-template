@@ -41,21 +41,6 @@ from pypdf.generic import NameObject, TextStringObject
 
 ROOT = Path(__file__).resolve().parents[1]
 
-def _load_check_own_page_marks():
-    """同じフォルダの hyphen つきスクリプトから、印の検査を読む。"""
-    import importlib.util
-
-    path = Path(__file__).with_name("check-own-page-marks.py")
-    spec = importlib.util.spec_from_file_location("check_own_page_marks", path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"読めません: {path}")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod.check_own_page_marks
-
-
-check_own_page_marks = _load_check_own_page_marks()
-
 # Chromium の PDF を読むときの、害の無い警告を出さない
 logging.getLogger("pypdf").setLevel(logging.ERROR)
 
@@ -481,7 +466,7 @@ WIDE_TABLES_JS = """
 # 図を、文字が読める大きさにする JS。
 # - 画像だけの段落を div.pdf-figure で包み、すぐ後の「ソース:」の段落も中に入れる（同じページに置くため）。
 # - 図は、A4 縦の幅と高さに収まる大きさにする。その倍率が BODY_MIN_SCALE より小さい図と、
-#   画像に pdf-own-page の印がある図（インフラ構成の図）は等倍にし、data-own を付ける。
+#   docs/infra の図（インフラ構成の図）は、大きさに関わらず等倍にし、data-own を付ける。
 #   あとで PAGES_JS が、図の大きさに合わせた用紙のページにする。前の節の本文の残りには詰めない。
 #   図の直前の見出しと導入文（合わせて H の半分まで）も、div.pdf-lead にして図のページの上に載せる。
 #   前のページに見出しと数行だけが残って、ほぼ空になるのを防ぎ、図のページで何の図か分かるようにする。
@@ -531,8 +516,8 @@ async ([W, H, BODY_MIN]) => {
       if (/^H[1-6]$/.test(el.tagName)) break;
       el = el.previousElementSibling;
     }
-    // インフラ構成の図は、原稿の画像に付けた印（pdf-own-page）で、大きさに関わらず等倍の専用ページにする
-    const isOwn = img.classList.contains('pdf-own-page');
+    // docs/infra の図（インフラ構成の図）は、大きさに関わらず等倍の専用ページにする。原稿に印は書かない（GitHub で印の文字が見えてしまうため）
+    const isOwn = /(?:^|\/)docs\/infra\//.test(decodeURIComponent(new URL(img.src).pathname));
     if (scale < BODY_MIN || isOwn) {
       scale = 1;
       fig.dataset.own = '1';
@@ -1104,8 +1089,6 @@ def main() -> None:
     parser.add_argument("--site", type=Path, required=True, help="mkdocs build の出力")
     parser.add_argument("--out", type=Path, required=True, help="PDF を出すフォルダ")
     args = parser.parse_args()
-
-    check_own_page_marks()
 
     config = yaml.load((ROOT / "mkdocs.yml").read_text(encoding="utf-8"), Loader=_Loader)
     entries = [
