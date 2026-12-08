@@ -208,16 +208,6 @@ APIの設計書は `apis/<名前>/処理詳細.md` の1本です。入口の `RE
 | データ | PlantUML の ER 図 | 記入例はまだありません |
 | 状態 | PlantUML の状態図 | 記入例はまだありません |
 
-業務フローは draw.io で書きます。下の PlantUML の書き方は、移行前の書き方です。
-
-```plantuml
-|利用者|
-start
-:公開するボタンを押す;
-|プロフィールAPI|
-:本人確認済みかを検証する;
-```
-
 ### 構成図（PlantUML）の書き方
 
 インフラ構成図は PlantUML と awslib のアイコンで書きます。記入例は [AWSのインフラ構成](infra/index.md) です。
@@ -235,7 +225,7 @@ draw.io の差分は、レビューで追いにくいです。使う場合は次
 
 業務フロー以外で PlantUML で足りる図は、draw.io にしません。
 
-業務フローは draw.io で書きます。draw.io の業務フローは次の4つ：[ログインして商品を探す](business/ログインして商品を探す/README.md)、[カードで支払う](business/カードで支払う/README.md)、[パスキーの端末をなくす](business/パスキーの端末をなくす/README.md)、[プロフィールを公開する](business/プロフィールを公開する/README.md) です。
+業務フローは draw.io で書きます。
 
 - 置き場所：`.drawio` は図を載せる Markdown と同じフォルダに、非圧縮の XML で置きます。SVG は同じ場所の `<名前>-drawio.svg` です。
 - 変換：`scripts/render-drawio.sh <ファイル>.drawio` で、draw.io Desktop の CLI が手元で SVG にします。外部のサーバーには送りません。PR で `.drawio` が変わると、ワークフロー `drawio-svg.yml` が SVG を作り直してコミットします。
