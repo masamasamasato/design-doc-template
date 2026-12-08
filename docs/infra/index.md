@@ -62,7 +62,7 @@
 
 画面だけを配信するときに選びます。APIが無いときや、APIは別の構成に任せるときに使います。
 
-![静的サイト（CloudFrontとS3）](静的サイト.svg){: .pdf-own-page }
+![静的サイト（CloudFrontとS3）](静的サイト-drawio.svg){: .pdf-own-page }
 
 ## 4. 非同期処理（SQSとEventBridge）
 
