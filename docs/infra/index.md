@@ -13,7 +13,7 @@
 
 セッションやトランザクションを自前で持ち、コンテナでAPIを動かしたいときに選びます。ログインと商品のAPIを動かす例です。
 
-![ECSとRDS、画面はCloudFront](構成図.svg){: .pdf-own-page }
+![ECSとRDS、画面はCloudFront](構成図-drawio.svg){: .pdf-own-page }
 
 要求は、図の中央を上から下へ流れます。
 
@@ -28,7 +28,7 @@
 <details markdown>
 <summary>AI向け：この図の読み方と各要素の細部</summary>
 
-この図だけの読み方です。箱と付箋の決まりは [図の書き方](../guide.md#構成図plantumlの書き方) にあります。
+この図だけの読み方です。箱と付箋の決まりは [図の書き方](../guide.md#構成図の書き方) にあります。
 
 - 実線は通信の流れです。AWS WAF から CloudFront、ACM から CloudFront と ALB への点線は、付けている関係と証明書を示します。
 - 2つのAPIからの線は「両APIからの通信（合流）」で合流し、ElastiCache、RDS、Secrets Manager、SES へ分かれます。片方のAPIだけがDBを使う、とは読みません。

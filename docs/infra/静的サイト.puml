@@ -1,7 +1,7 @@
 ' インフラ構成の記入例。静的サイト（CloudFrontとS3）。
 ' 変換はローカルの plantuml.jar と Graphviz。図の中身は外部へ送らない。
 ' アイコンは jar 同梱の awslib（AWS Icons for PlantUML）を使う。
-' 箱と付箋の決まりは docs/guide.md の「構成図（PlantUML）の書き方」にある。
+' 箱と付箋の決まりは docs/guide.md の「構成図の書き方」にある。
 @startuml
 !include <awslib/AWSCommon>
 !include <awslib/Groups/AWSCloud>
