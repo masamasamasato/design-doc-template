@@ -6,7 +6,7 @@
         <mxCell id="1" parent="0"/>
         <mxCell id="canvas-bg" value="" style="rounded=0;html=1;fillColor=#ffffff;strokeColor=none;" vertex="1" parent="1"><mxGeometry x="0" y="0" width="704" height="932" as="geometry"/></mxCell>
         <mxCell id="header-bar" value="" style="rounded=1;absoluteArcSize=1;arcSize=2;html=1;fillColor=#F28C28;strokeColor=none;" vertex="1" parent="1"><mxGeometry x="24.0" y="24.0" width="8.0" height="32.0" as="geometry"/></mxCell>
-        <mxCell id="header-title" value="&lt;b&gt;ドキュメントを書く流れ&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Noto Sans CJK JP;fontSize=22;fontColor=#222222;" vertex="1" parent="1"><mxGeometry x="40.0" y="24.0" width="800.0" height="32.0" as="geometry"/></mxCell>
+        <mxCell id="header-title" value="&lt;b&gt;ドキュメントを書く流れ&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Noto Sans CJK JP;fontSize=22;fontColor=#222222;" vertex="1" parent="1"><mxGeometry x="40.0" y="24.0" width="400.0" height="32.0" as="geometry"/></mxCell>
         <mxCell id="lane-human" value="" style="rounded=0;html=1;fillColor=none;strokeColor=#999999;strokeWidth=1;" vertex="1" parent="1"><mxGeometry x="24.0" y="80.0" width="328.0" height="828.0" as="geometry"/></mxCell>
         <mxCell id="lane-auto" value="" style="rounded=0;html=1;fillColor=none;strokeColor=#999999;strokeWidth=1;" vertex="1" parent="1"><mxGeometry x="352.0" y="80.0" width="328.0" height="828.0" as="geometry"/></mxCell>
         <mxCell id="lane-human-label" value="人" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Noto Sans CJK JP;fontSize=14;fontColor=#222222;" vertex="1" parent="1"><mxGeometry x="24.0" y="80.0" width="328.0" height="36.0" as="geometry"/></mxCell>
