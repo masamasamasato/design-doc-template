@@ -300,7 +300,7 @@ brew install graphviz
 SVGにするときは、次を実行します。
 
 ```bash
-./scripts/render-puml.sh apis/publish-profile/flow.puml
+./scripts/render-puml.sh docs/usage-flow.puml
 ```
 
 `.svg` は `.puml` と同じ場所に置きます。
