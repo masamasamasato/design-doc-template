@@ -190,7 +190,7 @@ APIの設計書は `apis/<名前>/処理詳細.md` の1本です。入口の `RE
 
 - 深さ3より細かいロジックを、設計書に写さない。
 - 図の中身を、PlantUML.com や Kroki に送らない。
-- 図に Mermaid を使わない。PlantUML（業務フローは draw.io）で書き、SVG を Markdown から参照する。
+- 図に Mermaid を使わない。PlantUML（業務フローとインフラ構成図は draw.io）で書き、SVG を Markdown から参照する。
 - PlantUML で URL を `!include` しない。アイコンは jar 同梱の `<awslib/...>` を使う。
 - PRタイトルを `fix` や `feat:` にしない。何をどう変えたかを日本語で書く。例：`公開時に本人確認を追加`。
 - draw.io を変えたのに、変更前と変更後のスクリーンショットを貼らない。
@@ -198,19 +198,19 @@ APIの設計書は `apis/<名前>/処理詳細.md` の1本です。入口の `RE
 
 ## 図の書き方
 
-図は PlantUML で書きます。業務フローは draw.io です。Mermaid は使いません。`.puml` を書いて SVG に変換し、Markdown から画像で参照します。
+図は PlantUML で書きます。業務フローとインフラ構成図は draw.io です。Mermaid は使いません。`.puml` を書いて SVG に変換し、Markdown から画像で参照します。
 
 | 見せたいもの | 図 | 記入例 |
 | --- | --- | --- |
 | 業務フロー | draw.io のスイムレーン | [カードで支払う](business/カードで支払う/README.md) |
-| インフラ構成 | draw.io の構成図（`docs/infra/構成図`、`docs/infra/サーバーレス`、`docs/infra/静的サイト`。ほかの1枚は PlantUML と awslib のアイコン） | [AWSのインフラ構成](infra/index.md) |
+| インフラ構成 | draw.io の構成図 | [AWSのインフラ構成](infra/index.md) |
 | 処理の順番と分かれ道 | PlantUML のアクティビティ図 | [ログインAPIの処理フローの図](../apis/login/処理詳細.md#処理フローの図) |
 | データ | PlantUML の ER 図 | 記入例はまだありません |
 | 状態 | PlantUML の状態図 | 記入例はまだありません |
 
 ### 構成図の書き方
 
-インフラ構成図のうち、`docs/infra/構成図`、`docs/infra/サーバーレス`、`docs/infra/静的サイト` は draw.io で書きます。残りの1枚（非同期処理）は PlantUML と awslib のアイコンのままです。記入例は [AWSのインフラ構成](infra/index.md) です。
+インフラ構成図はすべて draw.io で書きます。記入例は [AWSのインフラ構成](infra/index.md) です。
 
 箱の中には、名前と概要・役割を1行書きます。詳しい補足と具体例は、黄色い付箋に書きます。付箋は対象の箱の真横（または真下）に置き、短い点線でつなぎます。付箋は、対象と同じ枠の内側に置きます。枠をまたぎません。矢印は交差させません。
 
@@ -223,7 +223,7 @@ draw.io の差分は、レビューで追いにくいです。使う場合は次
 - `.drawio` ファイルもリポジトリに入れる。
 - PRに、変更前と変更後のスクリーンショットを貼る。
 
-業務フローと `docs/infra/構成図`、`docs/infra/サーバーレス`、`docs/infra/静的サイト` 以外で、PlantUML で足りる図は draw.io にしません。
+業務フローとインフラ構成図以外で、PlantUML で足りる図は draw.io にしません。
 
 - 置き場所：`.drawio` は図を載せる Markdown と同じフォルダに、非圧縮の XML で置きます。SVG は同じ場所の `<名前>-drawio.svg` です。
 - 変換：`scripts/render-drawio.sh <ファイル>.drawio` で、draw.io Desktop の CLI が手元で SVG にします。外部のサーバーには送りません。PR で `.drawio` が変わると、ワークフロー `drawio-svg.yml` が SVG を作り直してコミットします。
@@ -307,7 +307,7 @@ SVGにするときは、次を実行します。
 
 ### 3. mkdocs serve で見る
 
-サイトは MkDocs Material です。PlantUML から作った SVG を表示します。図を押すと、拡大できる窓が開きます。検索は日本語です。
+サイトは MkDocs Material です。PlantUML と draw.io から作った SVG を表示します。図を押すと、拡大できる窓が開きます。検索は日本語です。
 
 <details markdown>
 <summary>AI向け：図の拡大窓</summary>
