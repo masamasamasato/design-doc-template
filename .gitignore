@@ -3,6 +3,8 @@ __pycache__/
 *.pyc
 site/
 _site/
+# 過去に入れた PlantUML の jar（約20MB）を、git add . で誤ってコミットしないため
+tools/plantuml.jar
 .DS_Store
 pdf/
 # 秘密情報を誤ってコミットしない
