@@ -32,7 +32,7 @@ CLAUDE.md                         Claude Code 向け。AGENTS.md を読む
 docs/guide.md                     書き方と自動化（AI向け）
 docs/setup.md                     GitHub の設定（権限、Pages、PREVIEW_TOKEN）
 docs/design-depth.drawio          README に載せる、設計書で扱う深さ
-docs/usage-flow.puml              README に載せる、ドキュメントを書く流れ
+docs/usage-flow.drawio            README に載せる、ドキュメントを書く流れ
 docs/business/index.md            業務フローの入口（一覧）
 docs/business/<業務>/             業務フロー（README、flow.drawio、変更履歴.md）
 docs/infra/                       記入例。AWSのインフラ構成図
@@ -300,10 +300,10 @@ brew install graphviz
 SVGにするときは、次を実行します。
 
 ```bash
-./scripts/render-puml.sh docs/usage-flow.puml
+./scripts/render-drawio.sh docs/usage-flow.drawio
 ```
 
-`.svg` は `.puml` と同じ場所に置きます。
+SVG は `.drawio` と同じ場所の `<名前>-drawio.svg` です。PR で `.drawio` を push すると、ワークフロー `drawio-svg.yml` が SVG を作り直してコミットします。
 
 ### 2. VS Code / Cursor で見る
 
