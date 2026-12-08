@@ -56,7 +56,7 @@
 
 アクセスの波が大きく、サーバーを常時起動したくないときに選びます。キーで引くデータが中心のAPIに向きます。
 
-![サーバーレス（API GatewayとLambda、DynamoDB）](サーバーレス.svg){: .pdf-own-page }
+![サーバーレス（API GatewayとLambda、DynamoDB）](サーバーレス-drawio.svg){: .pdf-own-page }
 
 ## 3. 静的サイト（CloudFrontとS3）
 
