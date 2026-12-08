@@ -21,7 +21,7 @@
 2. ALB は、2つのAZのパブリックサブネットにまたがって置きます。各AZのAPIサービス（ECS Fargate）へ振り分けます。
 3. APIは、セッションを ElastiCache に、利用者と商品を RDS に置きます。ログイン通知メールは SES で送ります。
 
-図の左側は、デプロイ（GitHub Actions、ECR）と監視（CloudWatch、SNS）です。
+図の左上はデプロイ（GitHub Actions）、右側は監視（CloudWatch、SNS）、下側は VPC の外のサービス（ECR、SES、Secrets Manager）です。
 
 対象のAPI: [ログインAPI](../../apis/login/README.md)、[ログアウトAPI](../../apis/logout/README.md)、[商品詳細取得API](../../apis/get-product/README.md)、[商品一覧取得API](../../apis/list-products/README.md)、[商品検索API](../../apis/search-products/README.md)
 
@@ -31,8 +31,9 @@
 この図だけの読み方です。箱と付箋の決まりは [図の書き方](../guide.md#構成図の書き方) にあります。
 
 - 実線は通信の流れです。AWS WAF から CloudFront、ACM から CloudFront と ALB への点線は、付けている関係と証明書を示します。
-- 2つのAPIからの線は「両APIからの通信（合流）」で合流し、ElastiCache、RDS、Secrets Manager、SES へ分かれます。片方のAPIだけがDBを使う、とは読みません。
-- APIから NAT、ECR、CloudWatch Logs への線は、交差を避けるため省きます。ECR は付箋「NAT経由で取得する」で示します。
+- 2つのAPIからの線は「両APIからの通信（合流）」で合流し、ElastiCache、RDS へ分かれます。片方のAPIだけがDBを使う、とは読みません。
+- 外へ出る線は、APIから同じAZの NAT Gateway を通ります。2つの NAT Gateway からの線は VPC の左右を下り、「外向きの通信（合流）」で合流して、ECR、SES、Secrets Manager へ分かれます。
+- APIから CloudWatch Logs への線は、交差を避けるため省きます。
 - GitHub Actions から ECR への線はデプロイです。CloudWatch Alarm の通知先は SNS で、SES には繋がりません。
 - 図では、セキュリティグループと VPCエンドポイントを省きます。決済サービス（外部）、決済通知の受け口、通知の署名の秘密も載せていません。
 
