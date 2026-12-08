@@ -3,7 +3,6 @@ __pycache__/
 *.pyc
 site/
 _site/
-tools/plantuml.jar
 .DS_Store
 pdf/
 # 秘密情報を誤ってコミットしない
