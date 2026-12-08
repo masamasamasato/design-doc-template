@@ -2,7 +2,7 @@
 """draw.io の業務フローで、本体の箱の1行目が1行に収まるかを見る。
 
 - 対象は、リポジトリにある .drawio の本体の箱（白い角丸の箱）。情報ブロック・吹き出し・点線メモは見ない。
-- 1行目に明示の改行（<br>）があるか、12px での文字幅が174px（箱190px の左右8px）を超えると失敗する。
+- 1行目に明示の改行（<br>）があるか、12px での文字幅が箱の幅から左右8pxを除いた幅（幅190pxの箱なら174px）を超えると失敗する。
 
 使い方:
   python3 scripts/check-drawio-line1.py [file.drawio ...]
@@ -20,7 +20,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
-MAX_WIDTH = 174
 MAIN_BOX = "arcSize=24;"
 SUB_START = '<br><span style="font-size:10px;">'
 
@@ -54,11 +53,14 @@ def check_file(path: Path, f) -> tuple[int, list[str]]:
         if not v.strip():
             continue
         total += 1
+        g = c.find("mxGeometry")
+        boxw = float(g.get("width") or 0)
+        lim = boxw - 16
         line1 = v.split(SUB_START, 1)[0]
         plain = re.sub(r"<[^>]+>", "", line1)
         w = width(f, plain)
-        if "<br>" in line1 or w > MAX_WIDTH:
-            why = "明示の改行" if "<br>" in line1 else f"幅{w:.0f}px"
+        if "<br>" in line1 or w > lim:
+            why = "明示の改行" if "<br>" in line1 else f"幅{w:.0f}px（上限{lim:.0f}px）"
             bad.append(f'{c.get("id")}: 「{line1.replace("<br>", "／")}」（{why}）')
     return total, bad
 
@@ -81,7 +83,7 @@ def main(argv: list[str]) -> int:
         else:
             print(f"OK  {rel}: 本体{total}個 折り返し0個")
     if failed:
-        print(f"本体の箱の1行目が折り返しています: {failed}個。1行目は短い1行にし、削った内容は2行目へ移してください。")
+        print(f"本体の箱の1行目が折り返しています: {failed}個。1行目は1行に収めます。収まらないときは、1行目を短くして2行目へ移すか、APIの処理フロー図では箱を広げてください。")
         return 1
     return 0
 
