@@ -198,19 +198,19 @@ APIの設計書は `apis/<名前>/処理詳細.md` の1本です。入口の `RE
 
 ## 図の書き方
 
-図は PlantUML で書きます。業務フローは draw.io です。Mermaid は使いません。`.puml` を書いて SVG に変換し、Markdown から画像で参照します。
+図は PlantUML で書きます。業務フローと、インフラ構成図の `docs/infra/構成図` は draw.io です。Mermaid は使いません。`.puml` を書いて SVG に変換し、Markdown から画像で参照します。
 
 | 見せたいもの | 図 | 記入例 |
 | --- | --- | --- |
 | 業務フロー | draw.io のスイムレーン | [カードで支払う](business/カードで支払う/README.md) |
-| インフラ構成 | PlantUML（awslib のアイコン） | [AWSのインフラ構成](infra/index.md) |
+| インフラ構成 | draw.io の構成図（`docs/infra/構成図`。ほかの3枚は PlantUML と awslib のアイコン） | [AWSのインフラ構成](infra/index.md) |
 | 処理の順番と分かれ道 | PlantUML のアクティビティ図 | [ログインAPIの処理フローの図](../apis/login/処理詳細.md#処理フローの図) |
 | データ | PlantUML の ER 図 | 記入例はまだありません |
 | 状態 | PlantUML の状態図 | 記入例はまだありません |
 
 ### 構成図（PlantUML）の書き方
 
-インフラ構成図は PlantUML と awslib のアイコンで書きます。記入例は [AWSのインフラ構成](infra/index.md) です。
+インフラ構成図のうち、`docs/infra/構成図` は draw.io で書きます。残りの3枚（サーバーレス、静的サイト、非同期処理）は PlantUML と awslib のアイコンのままです。記入例は [AWSのインフラ構成](infra/index.md) です。
 
 箱の中には、名前と概要・役割を1行書きます。詳しい補足と具体例は、黄色い付箋に書きます。付箋は対象の箱の真横（または真下）に置き、短い点線でつなぎます。付箋は、対象と同じ枠の内側に置きます。枠をまたぎません。矢印は交差させません。
 
@@ -223,13 +223,13 @@ draw.io の差分は、レビューで追いにくいです。使う場合は次
 - `.drawio` ファイルもリポジトリに入れる。
 - PRに、変更前と変更後のスクリーンショットを貼る。
 
-業務フロー以外で PlantUML で足りる図は、draw.io にしません。
+業務フローと、インフラ構成図の `docs/infra/構成図` は draw.io です。残りのインフラ構成図3枚と、ほかの PlantUML で足りる図は、まだ draw.io にしません。
 
 業務フローは draw.io で書きます。
 
 - 置き場所：`.drawio` は図を載せる Markdown と同じフォルダに、非圧縮の XML で置きます。SVG は同じ場所の `<名前>-drawio.svg` です。
 - 変換：`scripts/render-drawio.sh <ファイル>.drawio` で、draw.io Desktop の CLI が手元で SVG にします。外部のサーバーには送りません。PR で `.drawio` が変わると、ワークフロー `drawio-svg.yml` が SVG を作り直してコミットします。
-- 本体の箱の1行目は、1行に収めます（明示の改行を入れず、12px で174px以内）。収まらないときは、1行目を短くし、削った内容を2行目へ移します。PR では `scripts/check-drawio-line1.py` が検証します。
+- 本体の箱（インフラ構成図では箱の中の名前）の1行目は、1行に収めます（明示の改行を入れず、12px で174px以内）。収まらないときは、1行目を短くし、削った内容を2行目へ移します。PR では `scripts/check-drawio-line1.py` が検証します。
 
 ## 新しいAPIと業務フローを足す手順
 
