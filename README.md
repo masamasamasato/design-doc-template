@@ -14,7 +14,7 @@
 
 業務の流れからメソッド単位の処理までを人が書き、それより細かい実装はAIに任せます。
 
-![設計書で扱う深さ](docs/design-depth.svg)
+![設計書で扱う深さ](docs/design-depth-drawio.svg)
 
 ## 使い始める
 
