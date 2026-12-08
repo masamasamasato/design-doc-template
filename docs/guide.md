@@ -190,7 +190,7 @@ APIの設計書は `apis/<名前>/処理詳細.md` の1本です。入口の `RE
 
 - 深さ3より細かいロジックを、設計書に写さない。
 - 図の中身を、PlantUML.com や Kroki に送らない。
-- 図に Mermaid を使わない。PlantUML（業務フローは draw.io）で書き、SVG を Markdown から参照する。
+- 図に Mermaid を使わない。PlantUML（業務フローと `docs/infra/構成図` は draw.io）で書き、SVG を Markdown から参照する。
 - PlantUML で URL を `!include` しない。アイコンは jar 同梱の `<awslib/...>` を使う。
 - PRタイトルを `fix` や `feat:` にしない。何をどう変えたかを日本語で書く。例：`公開時に本人確認を追加`。
 - draw.io を変えたのに、変更前と変更後のスクリーンショットを貼らない。
@@ -223,9 +223,7 @@ draw.io の差分は、レビューで追いにくいです。使う場合は次
 - `.drawio` ファイルもリポジトリに入れる。
 - PRに、変更前と変更後のスクリーンショットを貼る。
 
-業務フローと、インフラ構成図の `docs/infra/構成図` は draw.io です。残りのインフラ構成図3枚と、ほかの PlantUML で足りる図は、まだ draw.io にしません。
-
-業務フローは draw.io で書きます。
+業務フローと、インフラ構成図の `docs/infra/構成図` は draw.io で書きます。残りのインフラ構成図3枚と、ほかの PlantUML で足りる図は、まだ draw.io にしません。
 
 - 置き場所：`.drawio` は図を載せる Markdown と同じフォルダに、非圧縮の XML で置きます。SVG は同じ場所の `<名前>-drawio.svg` です。
 - 変換：`scripts/render-drawio.sh <ファイル>.drawio` で、draw.io Desktop の CLI が手元で SVG にします。外部のサーバーには送りません。PR で `.drawio` が変わると、ワークフロー `drawio-svg.yml` が SVG を作り直してコミットします。
