@@ -32,7 +32,7 @@ CLAUDE.md                         Claude Code 向け。AGENTS.md を読む
 docs/guide.md                     書き方と自動化（AI向け）
 docs/setup.md                     GitHub の設定（権限、Pages、PREVIEW_TOKEN）
 docs/design-depth.drawio          README に載せる、設計書で扱う深さ
-docs/usage-flow.puml              README に載せる、ドキュメントを書く流れ
+docs/usage-flow.drawio            README に載せる、ドキュメントを書く流れ
 docs/business/index.md            業務フローの入口（一覧）
 docs/business/<業務>/             業務フロー（README、flow.drawio、変更履歴.md）
 docs/infra/                       記入例。AWSのインフラ構成図
@@ -285,6 +285,7 @@ Ubuntu / Debian:
 ```bash
 sudo apt-get install -y default-jre-headless graphviz fonts-noto-cjk
 ./scripts/install-plantuml.sh
+./scripts/install-drawio.sh
 ```
 
 macOS:
@@ -293,17 +294,20 @@ macOS:
 brew install --cask temurin
 brew install graphviz
 ./scripts/install-plantuml.sh
+sudo ln -s /Applications/draw.io.app/Contents/MacOS/draw.io /usr/local/bin/drawio
 ```
 
 `scripts/install-plantuml.sh` は、PlantUML 1.2026.10 の jar を `tools/plantuml.jar` に置きます。ダウンロードするのは変換ツールだけで、図のテキストは送りません。
 
+draw.io の図を SVG にするには、draw.io Desktop も入れます。`scripts/render-drawio.sh` は、PATH にある `drawio` コマンドを探します。`scripts/install-drawio.sh` は、Ubuntu / Debian（amd64）用で、draw.io Desktop 32.8.0 の deb を、draw.io Desktop の公式リリースページから入れます。macOS では、[draw.io Desktop のリリースページ](https://github.com/jgraph/drawio-desktop/releases)から dmg を入れたあと、上のコマンドで実行ファイルを `drawio` という名前で PATH に通します。
+
 SVGにするときは、次を実行します。
 
 ```bash
-./scripts/render-puml.sh docs/usage-flow.puml
+./scripts/render-drawio.sh docs/usage-flow.drawio
 ```
 
-`.svg` は `.puml` と同じ場所に置きます。
+SVG は `.drawio` と同じ場所の `<名前>-drawio.svg` です。PR で `.drawio` を push すると、ワークフロー `drawio-svg.yml` が SVG を作り直してコミットします。
 
 ### 2. VS Code / Cursor で見る
 
