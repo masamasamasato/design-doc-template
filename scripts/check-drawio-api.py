@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""API の処理フロー図（apis/*/flow.drawio）の文言を、XML だけで検証する。
+"""APIの処理フロー図（apis/*/flow.drawio）の文言を、XML だけで検証する。
 
 NG（終了コード 1）:
 - 箱の2行目が、直下のブロックの文と同じ

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MkDocs でビルドしたサイトを、ヘッドレスの Chromium（Playwright）で PDF に印刷する。
 
-- API ごとに1本（apis/<名前>/処理詳細.md）、業務フローごとに1本（docs/business/<業務>/README.md）。
+- APIごとに1本（apis/<名前>/処理詳細.md）、業務フローごとに1本（docs/business/<業務>/README.md）。
 - mkdocs.yml の nav の順に、ページを1本にまとめた PDF。`_template` の型、各変更履歴、PDF に入れないページ（SKIP_PAGES）は入れない。
   先頭に目次を置き、目次と本文中のリンクから各ページへ飛べる。PDF のしおり（アウトライン）も付ける。
 - 見た目は公開サイトと同じ（同じ CSS、ライトモード）。ヘッダー、ナビゲーション、検索、フッター、
@@ -9,7 +9,7 @@
 - 各ページの下にページ番号を入れる。
 - 図は、文字が読める大きさで載せる。A4 縦に収めると文字が小さすぎる図は、図の大きさに合わせた用紙の
   1ページに等倍で載せる（本文は A4 縦のまま）。そのページには、図の直前の見出しと導入文も載せる。
-  本文の図の前のページが大きく空くときは、図を少し縮めるか、文字の無い行で図を分けて、前のページへ詰める。
+  本文の図の前のページが大きく空くときは、図を少し縮めるか、図の文字がない行で図を分けて、前のページへ詰める。
 - 文書の最後（図だけのページの前も）で数行だけがはみ出すときは、まず余白を少し詰めて前のページに入れる（字の大きさは 10.5pt のまま）。それでも収まらないときは、その文書だけ字を少し小さくして収める。
 - 人が読む内容だけを入れる。SKIP_PAGES のページ（AI向けの書き方と GitHub の設定）と、summary が「AI向け：」で始まる
   details は入れない。
@@ -41,7 +41,7 @@ from pypdf.generic import NameObject, TextStringObject
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Chromium の PDF を読むときの、害の無い警告を出さない
+# Chromium の PDF を読むときの、害のない警告を出さない
 logging.getLogger("pypdf").setLevel(logging.ERROR)
 
 # 用紙と余白（mm）。図の大きさの計算にも使う。
@@ -74,7 +74,7 @@ button[title] {{ display: none !important; }}
 .md-typeset {{ font-size: 10.5pt; }}
 .md-typeset img {{ max-width: 100%; height: auto; }}
 .md-typeset .pdf-figure img {{ max-width: none !important; }}
-/* 図と、そのすぐ後の「ソース:」は同じページに置く */
+/* 図と、そのすぐ後の出典の注記（「ソース」「出典」で始まる段落）は同じページに置く */
 .pdf-figure {{ break-inside: avoid; }}
 .pdf-figure.pdf-split {{ break-inside: auto; }}
 .pdf-figure .pdf-rest {{ break-inside: avoid; }}
@@ -88,7 +88,7 @@ button[title] {{ display: none !important; }}
 .pdf-fig-title {{ font-weight: 700; }}
 .md-typeset table:not([class]) {{ display: table; width: 100%; font-size: 9pt; }}
 .md-typeset table:not([class]) tr {{ break-inside: avoid; }}
-/* 表のセルの最後の行に1字だけ残らないよう、行の折り返しを整える（例:「…15分ロックす／る」） */
+/* 表のセルの最後の行に1字だけ残らないよう、行の折り返しを整える（例：「…15分ロックす／る」） */
 .md-typeset table:not([class]) td {{ text-wrap: pretty; }}
 /* 言葉の途中で折り返さない（TAILS_JS が .pdf-word を付ける） */
 .pdf-word {{ white-space: nowrap; }}
@@ -110,8 +110,8 @@ button[title] {{ display: none !important; }}
   white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere;
 }}
 /* A4 の本文の幅に収まらない表だけ（WIDE_TABLES_JS が data-wide を付ける）、段階を上げてコードを折り返す。
-   1: 空白で折り返す（例:「POST /account-recovery/confirm」）。2: さらに / - _ . @ の後でも折り返す（WIDE_TABLES_JS が
-   <wbr> を入れる。例:「/account-recovery/」「confirm」）。3: それでも収まらないときだけ、どこでも折り返す */
+   1: 空白で折り返す（例：「POST /account-recovery/confirm」）。2: さらに / - _ . @ の後でも折り返す（WIDE_TABLES_JS が
+   <wbr> を入れる。例：「/account-recovery/」「confirm」）。3: それでも収まらないときだけ、どこでも折り返す */
 .md-typeset table[data-wide] code {{ white-space: normal; }}
 .md-typeset table[data-wide="3"] code {{ overflow-wrap: anywhere; }}
 .md-typeset .md-typeset__scrollwrap, .md-typeset .md-typeset__table {{ overflow: visible !important; display: block; }}
@@ -173,9 +173,9 @@ PDF_OPTIONS = dict(
 
 
 def source_base() -> str:
-    """PDF の外へ出るリンク（.drawio や nav に無いページ）の行き先にする、GitHub のファイルのURLのもと。
+    """PDF の外へ出るリンク（.drawio や nav にないページ）の行き先にする、GitHub のファイルのURLのもと。
 
-    ワークフローでは GITHUB_SERVER_URL・GITHUB_REPOSITORY と、PDF_SOURCE_REF（無ければ GITHUB_SHA）から作る。
+    ワークフローでは GITHUB_SERVER_URL・GITHUB_REPOSITORY と、PDF_SOURCE_REF（なければ GITHUB_SHA）から作る。
     手元では git remote と HEAD から作る。
     """
     server = os.environ.get("GITHUB_SERVER_URL", "").rstrip("/")
@@ -196,7 +196,7 @@ def source_base() -> str:
     return f"{server}/{repository}/blob/{ref or 'main'}/"
 
 
-# 同じサイトの中を指すリンクのうち、PDF の中に無いものを、GitHub のファイルへのリンクにする JS。
+# 同じサイトの中を指すリンクのうち、PDF の中にないものを、GitHub のファイルへのリンクにする JS。
 # pages は「サイトの中のパス → 原稿のパス」。
 OUTSIDE_LINK_JS = """
 (root, pages, base) => {
@@ -309,7 +309,7 @@ async () => {
 }
 """
 
-# 読み込めなかった画像の URL を返す JS。
+# 読み込めなかった画像のURLを返す JS。
 BROKEN_IMAGES_JS = """
 () => [...document.querySelectorAll('img')]
   .filter(img => !img.complete || img.naturalWidth === 0)
@@ -348,7 +348,7 @@ SHORT_IDS_JS = f"""
 """
 
 # 表で、短いセル（「メールアドレス」など10文字以下）は折り返さない。列の幅は、長い説明の列が詰めて受け持つ。
-# リンク1つだけのセル（業務フローの表の API 名、例:「パスキーログインAPI」）は、15文字以下まで折り返さない。
+# リンク1つだけのセル（業務フローの表のAPI名、例：「パスキーログインAPI」）は、15文字以下まで折り返さない。
 # 11文字の名前が「パスキーログインAP／I」のように1字だけ次の行に落ちるのを防ぐ。
 SHORT_CELLS_JS = """
 () => document.querySelectorAll('article table th, article table td').forEach(cell => {
@@ -359,7 +359,7 @@ SHORT_CELLS_JS = """
 """
 
 # 段落・箇条書き・表のセルで、言葉の途中や1字だけを次の行に残して折り返さない JS。
-# カタカナ語（例: ページ、エラーコード）、漢字＋送り仮名、短い助詞を一塊にする。
+# カタカナ語（例：ページ、エラーコード）、漢字＋送り仮名、短い助詞を一塊にする。
 # 以前は最後の4字だけを対象にしていたため、「ペ／ージ分け」「エラーコー／ドは返さない」が残っていた。
 TAILS_JS = """
 (W) => {
@@ -464,13 +464,13 @@ WIDE_TABLES_JS = """
 """
 
 # 図を、文字が読める大きさにする JS。
-# - 画像だけの段落を div.pdf-figure で包み、すぐ後の「ソース:」の段落も中に入れる（同じページに置くため）。
+# - 画像だけの段落を div.pdf-figure で包み、すぐ後に「ソース」「出典」で始まる注記の段落があれば、それも中に入れる（同じページに置くため。今の原稿には、その段落はない）。
 # - 図は、A4 縦の幅と高さに収まる大きさにする。その倍率が BODY_MIN_SCALE より小さい図と、
 #   docs/infra の図（インフラ構成の図）は、大きさに関わらず等倍にし、data-own を付ける。
 #   あとで PAGES_JS が、図の大きさに合わせた用紙のページにする。前の節の本文の残りには詰めない。
 #   図の直前の見出しと導入文（合わせて H の半分まで）も、div.pdf-lead にして図のページの上に載せる。
-#   前のページに見出しと数行だけが残って、ほぼ空になるのを防ぎ、図のページで何の図か分かるようにする。
-# - SVG の文字の上下の位置を data-texts に残す。あとで図を分けるとき、文字の無い行で切るのに使う。
+#   前のページに見出しと数行だけが残って、ほぼ空になるのを防ぎ、図のページで何の図かわかるようにする。
+# - SVG の文字の上下の位置を data-texts に残す。あとで図を分けるとき、文字のない行で切るのに使う。
 FIGURES_JS = """
 async ([W, H, BODY_MIN]) => {
   const root = document.querySelector('article.md-content__inner');
@@ -516,7 +516,7 @@ async ([W, H, BODY_MIN]) => {
       if (/^H[1-6]$/.test(el.tagName)) break;
       el = el.previousElementSibling;
     }
-    // docs/infra の図（インフラ構成の図）は、大きさに関わらず等倍の専用ページにする。原稿に印は書かない（GitHub で印の文字が見えてしまうため）
+    // docs/infra の図（インフラ構成の図）は、大きさに関わらず等倍の専用ページにする。原稿に目印は書かない（GitHub で目印の文字が見えてしまうため）
     const isOwn = /(?:^|\/)docs\/infra\//.test(decodeURIComponent(new URL(img.src).pathname));
     if (scale < BODY_MIN || isOwn) {
       scale = 1;
@@ -524,7 +524,7 @@ async ([W, H, BODY_MIN]) => {
       const box = document.createElement('div');
       box.className = 'pdf-lead';
       if (lead.length) box.append(...lead);
-      // 見出しを載せられないとき（前が図など）は、どのページの何の節の図か分かるよう、見出しの文字を短く入れる
+      // 見出しを載せられないとき（前が図など）は、どのページの何の節の図かわかるよう、見出しの文字を短く入れる
       if (!box.querySelector('h1, h2, h3, h4, h5, h6')) {
         const text = (h) => { const c = h.cloneNode(true); c.querySelectorAll('.headerlink').forEach(e => e.remove()); return c.textContent.trim(); };
         const heads = [...root.querySelectorAll('h1, h2, h3, h4, h5, h6')]
@@ -602,7 +602,7 @@ FIX_JS = """
     img.style.height = nh * value + 'px';
     return true;
   }
-  // 文字の無い行で切る。前の部分は value px 以下で、図の 20% 以上にする。
+  // 文字のない行で切る。前の部分は value px 以下で、図の 20% 以上にする。
   const texts = JSON.parse(fig.dataset.texts || '[]');
   const free = (y) => texts.every(([top, bottom]) => y < top - 3 || y > bottom + 3);
   let cut = 0;
@@ -729,7 +729,7 @@ def fit_figures(page: Page, label: str) -> None:
     """図の前のページが大きく空くとき、図を少し縮めるか分けて、前のページへ詰める。
 
     いったん印刷して図の位置を読み、ページ（まとめた PDF ではその中の各ページ）ごとに、
-    最初の1つを直して、また印刷する。直すものが無くなるまで繰り返す。
+    最初の1つを直して、また印刷する。直すものがなくなるまで繰り返す。
     """
     top_margin = MARGIN_MM["top"] * 72 / 25.4
     bottom_margin = MARGIN_MM["bottom"] * 72 / 25.4
@@ -791,7 +791,7 @@ def fit_figures(page: Page, label: str) -> None:
         print(f"注意: 図の位置の調整が終わりませんでした: {label}")
 
 
-# data-own の図を、図の大きさに合わせた用紙の1ページにする JS。用紙は、図とソースの行の大きさに余白を足したもの。
+# data-own の図を、図の大きさに合わせた用紙の1ページにする JS。用紙は、図（あれば出典の注記も）の大きさに余白を足したもの。
 # 1辺が MAX_PAGE_MM を超えるときだけ、図を縮めて収める。名前つきの @page を図ごとに作る。
 PAGES_JS = """
 ([PX, M, MAX, MIN_W]) => {
@@ -846,8 +846,8 @@ STYLE_JS = """
 def squeeze_tails(page: Page, label: str) -> None:
     """文書の最後だけがはみ出したページを、前のページに収める。
 
-    文書（まとめた PDF ではその中の各ページ）の2ページ目以降で、次が別の文書か図だけのページか PDF の終わりの
-    A4 のページに、本文がページの 1/4 未満しかないとき、まず余白と行間を詰める（字は 10.5pt のまま。3段階）。
+    文書（まとめた PDF ではその中の各ページ）の2ページ目以降の A4 ページで、本文がページの 1/4 未満しかなく、
+    しかも次が別の文書、図だけのページ、PDF の終わりのいずれかのとき、まず余白と行間を詰める（字は 10.5pt のまま。3段階）。
     それでもページが減らなければ、その文書の字を少し小さくする（10pt、9.5pt の2段階まで）。
     印刷して、その文書のページが減らなければ、前の段階に戻す。図だけのページの大きさは変えない。
     """
@@ -920,9 +920,8 @@ def squeeze_tails(page: Page, label: str) -> None:
             page.evaluate(PAGES_JS, [PX_PER_MM, MARGIN_MM, MAX_PAGE_MM, CONTENT_W_PX])
             counts, tails, last_used = layout()
         # 余白を詰めて短いページが消えた文書は、字を小さくしない（本文は 10.5pt のまま）。
-        # 1〜2行程度の孤立行は、字を小さくせず余白の詰めで扱う。
         tails = {section for section in tails if section not in packs}
-        # 1〜2行程度の孤立行は、文書全体の字を小さくせず、余白の詰めで扱う
+        # 最終ページの使用量が 15% 未満（1〜2行程度）の文書は、字を小さくする対象から外す
         tails = {section for section in tails if last_used.get(section, 0) >= 0.15}
         tails = try_levels("tight", tights, "字", (1, 2))
         page.evaluate(PAGES_JS, [PX_PER_MM, MARGIN_MM, MAX_PAGE_MM, CONTENT_W_PX])
@@ -1013,7 +1012,7 @@ def build_combined(browser: Browser, base: str, site: Path, entries, out: Path, 
         sections.append((entry, data["html"]))
 
     # 同じ見出しが並ぶと、しおりと目次で見分けられないため、nav の名前を「の」でつなぐ
-    # （例: 入口と設計書がどちらも「支払いAPI」なら、「支払いAPIの入口」「支払いAPIの設計書」）
+    # （例：入口と設計書がどちらも「支払いAPI」なら、「支払いAPIの入口」「支払いAPIの設計書」）
     counts: dict[str, int] = {}
     for entry, _ in sections:
         counts[entry["title"]] = counts.get(entry["title"], 0) + 1
@@ -1023,7 +1022,7 @@ def build_combined(browser: Browser, base: str, site: Path, entries, out: Path, 
             title = f"{title}の{entry['nav_title']}"
         entry["display"] = title
 
-    # 目次。ページの無いグループは出さない。グループ名が最初のページの名前と同じ（「記入例 」などを除いて）ときは、
+    # 目次。ページのないグループは出さない。グループ名が最初のページの名前と同じ（「（記入例）」などを除いて）ときは、
     # グループ名をそのページへのリンクにして、同じ名前が2回並ばないようにする。
     toc = ['<nav class="pdf-toc"><h1 id="pdf-toc">目次</h1><ul>']
     included = {id(e) for e in pages}
@@ -1041,7 +1040,7 @@ def build_combined(browser: Browser, base: str, site: Path, entries, out: Path, 
                 continue
             name = group[-1]
             first = children[0]
-            if first["trail"] == group and name.split(" ")[-1] == first["title"]:
+            if first["trail"] == group and name.removesuffix("（記入例）").split(" ")[-1] == first["title"]:
                 merged.add(id(first))
                 toc.append(
                     f'<li class="pdf-toc-group"{indent}><a href="#{first["id"]}">{html.escape(name)}</a></li>'

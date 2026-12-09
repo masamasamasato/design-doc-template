@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # .drawio を、同じディレクトリの <名前>-drawio.svg にする。
 # 使い方: scripts/render-drawio.sh file.drawio [file2.drawio ...]
-# draw.io Desktop の CLI で手元変換する。外部の変換サーバーには送らない。
-# 画面の無いマシンでは xvfb-run を使う。
+# draw.io Desktop の CLI で手元で変換する。外部の変換サーバーには送らない。
+# 画面のないマシンでは xvfb-run を使う。
 set -euo pipefail
 
 if [[ $# -eq 0 ]]; then

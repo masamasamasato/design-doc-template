@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# 公開サイト（GitHub Pages の MkDocs サイト）の URL を出す。
-# 1. リポジトリ変数 DOCS_SITE_URL  2. Pages の設定  3. ふつうの GitHub Pages の URL の順に使う。
+# 公開サイト（GitHub Pages の MkDocs サイト）のURLを出す。
+# 1. リポジトリ変数 DOCS_SITE_URL  2. Pages の設定  3. ふつうの GitHub Pages のURLの順に使う。
 set -euo pipefail
 
 repo="${GITHUB_REPOSITORY:?}"
 url="${DOCS_SITE_URL:-}"
 if [[ -z "$url" ]]; then
-  # Pages が無いと gh は 404 の本文を出すので、URL の形のときだけ使う
+  # Pages がないと gh は 404 の本文を出すので、URLの形のときだけ使う
   if out="$(gh api "repos/${repo}/pages" --jq .html_url 2>/dev/null)" && [[ "$out" =~ ^https?:// ]]; then
     url="$out"
   fi

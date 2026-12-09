@@ -1,8 +1,8 @@
-name: draw.ioをSVGに変換する
+name: draw.io を SVG に変換する
 
 on:
   push:
-    # main は直接 push を禁止しているので、SVG は PR のブランチで作る
+    # main は直接 push を禁止しているので、SVG はPRのブランチで作る
     branches-ignore:
       - main
     paths:
@@ -12,7 +12,7 @@ on:
       - ".github/workflows/drawio-svg.yml"
 
 # GITHUB_TOKEN の push は、次の workflow を起動しない。
-# [drawio-svg] は、トークンを PAT に変えたときもループしないための印。
+# [drawio-svg] は、トークンを PAT に変えたときもループしないための目印。
 permissions:
   contents: write
 
@@ -28,15 +28,15 @@ jobs:
       - name: リポジトリを取得する
         uses: actions/checkout@v4
 
-      - name: 日本語フォントと画面の無い環境用のXを入れる
+      - name: 日本語フォントと画面のない環境用の Xvfb を入れる
         run: |
           sudo apt-get update
           sudo apt-get install -y fonts-noto-cjk xvfb
 
-      - name: draw.ioを入れる
+      - name: draw.io を入れる
         run: ./scripts/install-drawio.sh
 
-      - name: すべての.drawioをSVGにする
+      - name: すべての .drawio を SVG にする
         id: render
         run: |
           set -euo pipefail
@@ -53,17 +53,17 @@ jobs:
             ./scripts/render-drawio.sh "${files[@]}"
           fi
 
-      - name: SVGをコミットする
+      - name: SVG をコミットする
         run: |
           set -euo pipefail
           git add -A -- '*-drawio.svg'
           if git diff --cached --quiet; then
-            echo "SVGの差分はありません"
+            echo "SVG の差分はありません"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "draw.ioの図をSVGに更新 [drawio-svg]"
+          git commit -m "draw.io の図を SVG に更新 [drawio-svg]"
           for attempt in 1 2 3 4; do
             if git push origin "HEAD:${GITHUB_REF_NAME}"; then
               exit 0

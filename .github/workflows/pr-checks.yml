@@ -41,7 +41,7 @@ jobs:
           PR_AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
         run: |
           if [ ! -f scripts/check-pr-body.py ]; then
-            # スクリプトが無いと本文を確かめられないため、失敗にする
+            # スクリプトがないと本文を確かめられないため、失敗にする
             {
               echo "## PR本文を確かめられません"
               echo ""

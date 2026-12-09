@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""PR で変わったドキュメントを、追記・修正・削除に分けて Markdown で出す。
+"""PRで変わったドキュメントを、追記・修正・削除に分けて Markdown で出す。
 
-PR コメントと Job Summary の両方に、同じ本文を使う。
+PRコメントと Job Summary の両方に、同じ本文を使う。
 
 - 分け方は git diff --name-status --no-renames の A（追記）・M と T（修正）・D（削除）。
   リネームは、元のパスの削除と、新しいパスの追記として出す。
 - 対象は .md と .drawio。SVG（.drawio から自動で作る）と 変更履歴.md（マージ後に自動で足す）は出さない。
 - 追記と修正は、公開ページ（GitHub Pages の MkDocs サイト）へのリンクにする。
   .drawio は、その図の SVG を載せているページへリンクする。
-  削除は公開ページが無いので、リンクなしのパスにする。
+  削除は公開ページがないので、リンクなしのパスにする。
 
 使い方: list-changed-docs.py <比較元> <比較先>
-環境変数 SITE_URL に公開サイトの URL（末尾の / はあってもなくてもよい）を入れる。
-COMMENT_MARKER=1 なら、PR コメントを見分ける印を先頭に付ける。
+環境変数 SITE_URL に公開サイトのURL（末尾の / はあってもなくてもよい）を入れる。
+COMMENT_MARKER=1 なら、PRコメントを見分ける目印を先頭に付ける。
 """
 
 from __future__ import annotations
