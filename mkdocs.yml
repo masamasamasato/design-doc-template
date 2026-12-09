@@ -1,7 +1,7 @@
 site_name: 設計書
 site_description: 人が読む設計書のテンプレートです。業務、機能、サービスメソッドまでを書きます。
-# 公開する URL。pages.yml が環境変数 SITE_URL で渡す（mkdocs build に --site-url は無い）。
-# 無いとき（手元や PR の確認）は空のままにする。
+# 公開するURL。pages.yml が環境変数 SITE_URL で渡す（mkdocs build に --site-url はない）。
+# ないとき（手元やPRの確認）は空のままにする。
 site_url: !ENV SITE_URL
 # MkDocs は、設定ファイルのあるフォルダ自体を原稿にできない。
 # mkdocs/docs は、リポジトリ直下の原稿へのリンク。
@@ -27,14 +27,14 @@ theme:
       accent: indigo
       toggle:
         icon: material/weather-night
-        name: ダークモードへ
+        name: ダークモードに切り替える
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
       primary: indigo
       accent: indigo
       toggle:
         icon: material/weather-sunny
-        name: ライトモードへ
+        name: ライトモードに切り替える
 
 # 同じ見出しのアンカーを GitHub と同じ「-1」にする
 hooks:
@@ -75,16 +75,16 @@ nav:
   - 業務フロー:
       - 一覧: docs/business/index.md
       - プロフィールを公開する:
-          - 概要: docs/business/プロフィールを公開する/README.md
+          - 入口: docs/business/プロフィールを公開する/README.md
           - 変更履歴: docs/business/プロフィールを公開する/変更履歴.md
       - ログインして商品を探す:
-          - 概要: docs/business/ログインして商品を探す/README.md
+          - 入口: docs/business/ログインして商品を探す/README.md
           - 変更履歴: docs/business/ログインして商品を探す/変更履歴.md
       - カードで支払う:
-          - 概要: docs/business/カードで支払う/README.md
+          - 入口: docs/business/カードで支払う/README.md
           - 変更履歴: docs/business/カードで支払う/変更履歴.md
       - パスキーの端末をなくす:
-          - 概要: docs/business/パスキーの端末をなくす/README.md
+          - 入口: docs/business/パスキーの端末をなくす/README.md
           - 変更履歴: docs/business/パスキーの端末をなくす/変更履歴.md
   - インフラ構成: docs/infra/index.md
   - API:
@@ -93,55 +93,55 @@ nav:
           - 入口: apis/_template/README.md
           - 設計書: apis/_template/処理詳細.md
           - 変更履歴: apis/_template/変更履歴.md
-      - 記入例 プロフィール公開API:
+      - プロフィール公開API（記入例）:
           - 入口: apis/publish-profile/README.md
           - 設計書: apis/publish-profile/処理詳細.md
           - 変更履歴: apis/publish-profile/変更履歴.md
-      - 記入例 ログインAPI:
+      - ログインAPI（記入例）:
           - 入口: apis/login/README.md
           - 設計書: apis/login/処理詳細.md
           - 変更履歴: apis/login/変更履歴.md
-      - 記入例 ログアウトAPI:
+      - ログアウトAPI（記入例）:
           - 入口: apis/logout/README.md
           - 設計書: apis/logout/処理詳細.md
           - 変更履歴: apis/logout/変更履歴.md
-      - 記入例 商品詳細取得API:
+      - 商品詳細取得API（記入例）:
           - 入口: apis/get-product/README.md
           - 設計書: apis/get-product/処理詳細.md
           - 変更履歴: apis/get-product/変更履歴.md
-      - 記入例 商品一覧取得API:
+      - 商品一覧取得API（記入例）:
           - 入口: apis/list-products/README.md
           - 設計書: apis/list-products/処理詳細.md
           - 変更履歴: apis/list-products/変更履歴.md
-      - 記入例 商品検索API:
+      - 商品検索API（記入例）:
           - 入口: apis/search-products/README.md
           - 設計書: apis/search-products/処理詳細.md
           - 変更履歴: apis/search-products/変更履歴.md
-      - 記入例 パスキー登録API:
+      - パスキー登録API（記入例）:
           - 入口: apis/register-passkey/README.md
           - 設計書: apis/register-passkey/処理詳細.md
           - 変更履歴: apis/register-passkey/変更履歴.md
-      - 記入例 パスキーログインAPI:
+      - パスキーログインAPI（記入例）:
           - 入口: apis/login-passkey/README.md
           - 設計書: apis/login-passkey/処理詳細.md
           - 変更履歴: apis/login-passkey/変更履歴.md
-      - 記入例 アカウント復旧API:
+      - アカウント復旧API（記入例）:
           - 入口: apis/recover-account/README.md
           - 設計書: apis/recover-account/処理詳細.md
           - 変更履歴: apis/recover-account/変更履歴.md
-      - 記入例 カード登録API:
+      - カード登録API（記入例）:
           - 入口: apis/register-card/README.md
           - 設計書: apis/register-card/処理詳細.md
           - 変更履歴: apis/register-card/変更履歴.md
-      - 記入例 支払いAPI:
+      - 支払いAPI（記入例）:
           - 入口: apis/create-payment/README.md
           - 設計書: apis/create-payment/処理詳細.md
           - 変更履歴: apis/create-payment/変更履歴.md
-      - 記入例 注文状態取得API:
+      - 注文状態取得API（記入例）:
           - 入口: apis/get-order/README.md
           - 設計書: apis/get-order/処理詳細.md
           - 変更履歴: apis/get-order/変更履歴.md
-      - 記入例 決済通知受信API:
+      - 決済通知受信API（記入例）:
           - 入口: apis/payment-webhook/README.md
           - 設計書: apis/payment-webhook/処理詳細.md
           - 変更履歴: apis/payment-webhook/変更履歴.md
@@ -152,11 +152,11 @@ nav:
           - 単体テスト: tests/_template/単体テスト.md
           - 結合テスト: tests/_template/結合テスト.md
           - 変更履歴: tests/_template/変更履歴.md
-      - 記入例 ログインAPIの単体テスト:
+      - ログインAPIの単体テスト（記入例）:
           - 入口: tests/login/README.md
           - ログインAPIの単体テスト: tests/login/単体テスト.md
           - 変更履歴: tests/login/変更履歴.md
-      - 記入例 ログインして商品を探すの結合テスト:
+      - 「ログインして商品を探す」の結合テスト（記入例）:
           - 入口: tests/ログインして商品を探す/README.md
-          - ログインして商品を探すの結合テスト: tests/ログインして商品を探す/結合テスト.md
+          - 「ログインして商品を探す」の結合テスト: tests/ログインして商品を探す/結合テスト.md
           - 変更履歴: tests/ログインして商品を探す/変更履歴.md

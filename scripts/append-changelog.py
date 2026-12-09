@@ -8,13 +8,13 @@
     - [#40](https://github.com/<owner>/<repo>/pull/40) PRタイトル
 
 - 同じ日付の見出しがあれば、その下の最後に1行足す。
-- 無ければ、見出しを作ってから足す。見出しの順番（古い順か新しい順か）は、ファイルの今の順番に合わせる。
+- なければ、見出しを作ってから足す。見出しの順番（古い順か新しい順か）は、ファイルの今の順番に合わせる。
 - 同じPR番号とタイトルの行がファイルにあれば、二重に足さない。
 - 古い形の行（`YYYY-MM-DD #40 タイトル`、`- \\#40 タイトル`、`- #40 タイトル`）が残っていれば、先にこの形へ直す。
-- PRのURLは、GITHUB_SERVER_URL と GITHUB_REPOSITORY から作る。無いときは git remote（origin）から作る。
+- PRのURLは、GITHUB_SERVER_URL と GITHUB_REPOSITORY から作る。ないときは git remote（origin）から作る。
 - ファイルの先頭は「# 変更履歴」だけ。書き方の説明は docs/guide.md に置く。
   前の形で先頭にあった自動の説明（「`main` へマージすると…」「形式は…」）が残っていれば、消す。
-- ファイルが無いときは、「# 変更履歴」だけのファイルを作ってから足す。
+- ファイルがないときは、「# 変更履歴」だけのファイルを作ってから足す。
 フォルダ名が _ で始まるもの（apis/_template など）は対象外。"""
 
 from __future__ import annotations
@@ -183,7 +183,7 @@ def main() -> None:
             directory = parent / item
             rel = directory.relative_to(ROOT)
             if item.startswith("_"):
-                print(f"ひな形のため飛ばします: {rel}")
+                print(f"テンプレートのため飛ばします: {rel}")
                 continue
             if not directory.is_dir():
                 print(f"削除済みのため飛ばします: {rel}")

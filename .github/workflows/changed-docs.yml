@@ -16,7 +16,7 @@ jobs:
   list:
     runs-on: ubuntu-latest
     steps:
-      - name: PRの先端を取得する
+      - name: PRの最新のコミットを取得する
         uses: actions/checkout@v4
         with:
           ref: refs/pull/${{ github.event.pull_request.number }}/head
@@ -52,7 +52,7 @@ jobs:
         run: |
           set -euo pipefail
           payload="$(jq -n --rawfile body "$RUNNER_TEMP/changed-docs-comment.md" '{body: $body}')"
-          # Actions 自身が書いた、印つきのコメントだけを書き換える
+          # Actions 自身が書いた、目印（`<!-- changed-docs -->`）つきのコメントだけを書き換える
           existing="$(gh api --paginate "repos/${REPO}/issues/${PR_NUMBER}/comments" \
             --jq '.[] | select(.user.login == "github-actions[bot]") | select((.body // "") | contains("<!-- changed-docs -->")) | .id' | tail -n1)"
           if [[ -n "$existing" ]]; then
@@ -83,5 +83,5 @@ jobs:
       - name: draw.io の本体の箱の1行目を検証する
         run: python3 scripts/check-drawio-line1.py
 
-      - name: API の処理フロー図の文言を検証する
+      - name: APIの処理フロー図の文言を検証する
         run: python3 scripts/check-drawio-api.py

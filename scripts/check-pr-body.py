@@ -35,21 +35,21 @@ SUMMARY_TITLE = "概要"
 DECISION_TITLE = "判断してほしい点"
 
 FIX_SUMMARY = (
-    "直し方の例:\n"
+    "直し方の例：\n"
     "  ## 概要\n"
     "\n"
     "  公開APIに本人確認の検証を足す\n"
-    "  本人確認前の公開を防ぐため。公開APIの失敗表に1行増える"
+    "  本人確認前の公開を防ぐため。公開APIの処理詳細に、失敗する場合の手順が1つ増える"
 )
 FIX_DECISION = (
-    "直し方の例:\n"
+    "直し方の例：\n"
     "  ## 判断してほしい点\n"
     "\n"
     "  1. ロックの期間を15分にしてよいか\n"
-    "  （無いときは「なし」の1行）"
+    "  （ないときは「なし」の1行）"
 )
 FIX_DETAILS = (
-    "直し方の例:\n"
+    "直し方の例：\n"
     "  <details>\n"
     "  <summary>自分で決めたこと</summary>\n"
     "\n"
@@ -84,7 +84,7 @@ def errors_for(body: str) -> list[str]:
 
     for title, fix, missing in (
         (SUMMARY_TITLE, FIX_SUMMARY, "テンプレートの形で書いてください。"),
-        (DECISION_TITLE, FIX_DECISION, "無いときも見出しを残し、「なし」と書いてください。"),
+        (DECISION_TITLE, FIX_DECISION, "ないときも見出しを残し、「なし」と書いてください。"),
     ):
         if title in index:
             continue
@@ -129,13 +129,13 @@ def errors_for(body: str) -> list[str]:
 
     decision, rest = section(index[DECISION_TITLE])
     if not decision:
-        found.append("「## 判断してほしい点」が空です。無いときは「なし」と書いてください。\n" + FIX_DECISION)
+        found.append("「## 判断してほしい点」が空です。ないときは「なし」と書いてください。\n" + FIX_DECISION)
     elif decision != ["なし"]:
         bad = [line for line in decision if not NUMBERED.match(line)]
         if bad:
             found.append(
                 "「## 判断してほしい点」は、番号付きの1行ずつか「なし」にしてください。"
-                f"番号の無い行: {bad[0]}\n" + FIX_DECISION
+                f"番号のない行: {bad[0]}\n" + FIX_DECISION
             )
 
     if index[SUMMARY_TITLE] > index[DECISION_TITLE]:
@@ -168,7 +168,7 @@ def errors_for(body: str) -> list[str]:
     if empty_headings:
         sample = "、".join(f"{n}行目「{t[:30]}」" for n, t in empty_headings[:3])
         found.append(
-            "「## 判断してほしい点」より後に、中身の無い見出しがあります。消すか、中身を閉じた details に入れてください。"
+            "「## 判断してほしい点」より後に、中身のない見出しがあります。消すか、中身を閉じた details に入れてください。"
             f"見出し: {sample}\n" + FIX_DETAILS
         )
     if outside:
@@ -182,7 +182,7 @@ def errors_for(body: str) -> list[str]:
     if opened:
         found.append(
             f"details に open が付いています（{opened[0]}）。閉じた状態にするため、open を外してください。\n"
-            "直し方の例: <details open> → <details>"
+            "直し方の例：<details open> → <details>"
         )
     return found
 

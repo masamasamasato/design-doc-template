@@ -19,14 +19,14 @@ def errors_for(title: str) -> list[str]:
     text = title.strip()
     found: list[str] = []
     if not text:
-        found.append("タイトルが空です。例: 公開時に本人確認を追加")
+        found.append("タイトルが空です。例：公開時に本人確認を追加")
         return found
     if PREFIX.match(text):
         found.append(
-            "fix や feat などの接頭辞は使えません。何をどう変えたかを日本語で書いてください。例: 公開時に本人確認を追加"
+            "fix や feat などの接頭辞は使えません。何をどう変えたかを日本語で書いてください。例：公開時に本人確認を追加"
         )
     if not JAPANESE.search(text):
-        found.append("タイトルに日本語が含まれていません。例: 公開時に本人確認を追加")
+        found.append("タイトルに日本語が含まれていません。例：公開時に本人確認を追加")
     return found
 
 

@@ -83,7 +83,7 @@ def main(argv: list[str]) -> int:
         else:
             print(f"OK  {rel}: 本体{total}個 折り返し0個")
     if failed:
-        print(f"本体の箱の1行目が折り返しています: {failed}個。1行目は1行に収めます。収まらないときは、1行目を短くして2行目へ移すか、APIの処理フロー図では箱を広げてください。")
+        print(f"本体の箱の1行目が折り返されています: {failed}個。1行目は1行に収めます。収まらないときは、1行目を短くして2行目へ移すか、APIの処理フロー図では箱を広げてください。")
         return 1
     return 0
 

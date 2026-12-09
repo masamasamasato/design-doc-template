@@ -1,4 +1,4 @@
-name: ドキュメントをPDFにする
+name: ドキュメントを PDF にする
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
       - main
   workflow_dispatch:
   pull_request:
-    # PDF を作る仕組みを変えたときだけ、PR でも作って検証する。
+    # PDF を作る仕組みを変えたときだけ、PRでも作って検証する。
     paths:
       - .github/workflows/pdf.yml
       - scripts/build-pdf.sh
@@ -44,16 +44,16 @@ jobs:
       - name: Pythonの依存を入れる
         run: python -m pip install -r requirements.txt -r requirements-pdf.txt
 
-      - name: PDFを作るブラウザを入れる
+      - name: PDF を作るブラウザを入れる
         run: python -m playwright install --with-deps chromium
 
-      - name: PDFを作る
+      - name: PDF を作る
         env:
           # PDF の外へ出るリンクは、このコミットの GitHub のファイルを指す。
           PDF_SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
         run: ./scripts/build-pdf.sh
 
-      - name: PDFをアップロードする
+      - name: PDF をアップロードする
         uses: actions/upload-artifact@v4
         with:
           name: design-doc-pdf
