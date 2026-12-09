@@ -12,7 +12,7 @@ on:
       - ".github/workflows/drawio-svg.yml"
 
 # GITHUB_TOKEN の push は、次の workflow を起動しない。
-# [drawio-svg] は、トークンを PAT に変えたときもループしないための印。
+# [drawio-svg] は、トークンを PAT に変えたときもループしないための目印。
 permissions:
   contents: write
 
