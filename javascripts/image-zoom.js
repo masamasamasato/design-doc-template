@@ -1,32 +1,31 @@
-/* 公開サイトの図を押すと、拡大・移動できる表示を開く。
- * 印刷と PDF には影響しない。拡大表示は開くまで DOM に作らず、印刷では隠す。
+/* 公開サイトの図を押すと、全画面の表示を開く。
+ * 開いた直後は図を原寸で出し、縦にも横にもスクロール（スワイプ）で動かせる。
+ * 横長のフロー図を、スマホでも読める大きさで右端まで見られるようにするため。
+ * スクロールとピンチはブラウザの標準の動きを使う。＋／− ボタンと Ctrl（⌘）＋ホイールで図の大きさを変えられる。
+ * 印刷と PDF には影響しない。拡大表示は開くまで DOM に作らず、閉じたら消し、印刷では隠す。
  * PDF の生成はページ内のすべての img を検証するため、閉じたあとも拡大表示の要素を残さない。
  * 大きな SVG は、img のビットマップを拡大せず、インラインの SVG を拡大して文字がぼけないようにする。
  */
 
 (() => {
   const SELECTOR = ".md-typeset img";
-  const PAD = 24;
-  const STEP = 1.12;
-  const MOVE_PX = 5;
-  const PAN = 48;
+  const STEP = 1.25;
+  const MAX_SCALE = 4;
+  const MOVE_PX = 6;
 
   let dialog = null;
   let viewport = null;
-  let stage = null;
+  let canvas = null;
+  let media = null;
   let closeBtn = null;
   let plusBtn = null;
   let minusBtn = null;
   let natW = 1;
   let natH = 1;
   let scale = 1;
-  let tx = 0;
-  let ty = 0;
-  let fit = 1;
-  let pointers = new Map();
-  let pinch = null;
-  let drag = null;
-  let moved = false;
+  let minScale = 1;
+  let opener = null;
+  let press = null;
   let openSeq = 0;
 
   const zoomable = (img) =>
@@ -45,55 +44,47 @@
     });
   };
 
-  const updateZoomButtons = () => {
-    if (!minusBtn || !plusBtn) return;
-    minusBtn.disabled = scale <= fit + 1e-6;
-    plusBtn.disabled = scale >= maxScale() - 1e-6;
-  };
-
-  const apply = () => {
-    if (stage) stage.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
-    updateZoomButtons();
-  };
-
-  const viewRect = () => viewport.getBoundingClientRect();
-
+  // 図の全体が画面に収まる倍率。原寸で収まる図は 1
   const fitScale = () => {
-    const r = viewRect();
-    const w = Math.max(1, r.width - PAD * 2);
-    const h = Math.max(1, r.height - PAD * 2);
+    if (!viewport) return 1;
+    const cs = getComputedStyle(canvas);
+    const w = Math.max(1, viewport.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+    const h = Math.max(1, viewport.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
     return Math.min(w / natW, h / natH, 1);
   };
 
-  const maxScale = () => Math.max(2, 4 * fit);
-
-  const resetView = () => {
-    fit = fitScale();
-    scale = fit;
-    const r = viewRect();
-    tx = (r.width - natW * scale) / 2;
-    ty = (r.height - natH * scale) / 2;
-    apply();
+  const updateZoomButtons = () => {
+    if (!minusBtn || !plusBtn) return;
+    minusBtn.disabled = scale <= minScale + 1e-6;
+    plusBtn.disabled = scale >= MAX_SCALE - 1e-6;
   };
 
+  const applySize = () => {
+    if (!media) return;
+    media.style.width = `${natW * scale}px`;
+    media.style.height = `${natH * scale}px`;
+    updateZoomButtons();
+  };
+
+  // 画面の (clientX, clientY) にある図の点が動かないように、倍率を変えてスクロール位置を合わせる
   const zoomAt = (clientX, clientY, factor) => {
-    const r = viewRect();
-    const x = clientX - r.left;
-    const y = clientY - r.top;
-    const worldX = (x - tx) / scale;
-    const worldY = (y - ty) / scale;
-    const next = Math.min(maxScale(), Math.max(fit, scale * factor));
-    tx = x - worldX * next;
-    ty = y - worldY * next;
+    if (!viewport || !media) return;
+    minScale = fitScale();
+    const next = Math.min(MAX_SCALE, Math.max(minScale, scale * factor));
+    if (Math.abs(next - scale) < 1e-6) return;
+    const m = media.getBoundingClientRect();
+    const fx = m.width ? (clientX - m.left) / m.width : 0.5;
+    const fy = m.height ? (clientY - m.top) / m.height : 0.5;
     scale = next;
-    apply();
+    applySize();
+    const m2 = media.getBoundingClientRect();
+    viewport.scrollLeft += m2.left + fx * m2.width - clientX;
+    viewport.scrollTop += m2.top + fy * m2.height - clientY;
   };
 
-  const onImage = (clientX, clientY) => {
-    const r = viewRect();
-    const x = (clientX - r.left - tx) / scale;
-    const y = (clientY - r.top - ty) / scale;
-    return x >= 0 && y >= 0 && x <= natW && y <= natH;
+  const viewCenter = () => {
+    const r = viewport.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   };
 
   const unlock = () => {
@@ -103,10 +94,11 @@
   const destroy = () => {
     unlock();
     if (dialog) dialog.remove();
-    dialog = viewport = stage = closeBtn = plusBtn = minusBtn = null;
-    pointers = new Map();
-    pinch = drag = null;
+    dialog = viewport = canvas = media = closeBtn = plusBtn = minusBtn = null;
+    press = null;
     openSeq += 1;
+    if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
+    opener = null;
   };
 
   const isSvgUrl = (src) => /\.svg(?=([?#]|$))/i.test(src || "");
@@ -130,10 +122,10 @@
 
   const mountMedia = (el) => {
     el.classList.add("doc-zoom__media");
-    el.style.width = `${natW}px`;
-    el.style.height = `${natH}px`;
     el.setAttribute("draggable", "false");
-    stage.replaceChildren(el);
+    media = el;
+    canvas.replaceChildren(el);
+    applySize();
   };
 
   const fillStage = async (img) => {
@@ -180,89 +172,13 @@
   };
 
   const onWheel = (e) => {
+    if (!e.ctrlKey && !e.metaKey) return;
     e.preventDefault();
-    const factor = e.deltaY < 0 ? STEP : 1 / STEP;
-    zoomAt(e.clientX, e.clientY, factor);
-  };
-
-  const midOf = (pts) => ({
-    x: (pts[0].x + pts[1].x) / 2,
-    y: (pts[0].y + pts[1].y) / 2,
-    dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1,
-  });
-
-  const onPointerDown = (e) => {
-    if (isControls(e.target)) return;
-    if (e.pointerType === "mouse" && e.button !== 0) return;
-    try { viewport.setPointerCapture(e.pointerId); } catch (_) {}
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.size >= 2) {
-      drag = null;
-      const mid = midOf([...pointers.values()]);
-      const r = viewRect();
-      pinch = {
-        dist: mid.dist,
-        scale,
-        worldX: (mid.x - r.left - tx) / scale,
-        worldY: (mid.y - r.top - ty) / scale,
-      };
-    } else {
-      moved = false;
-      drag = { x: e.clientX, y: e.clientY, tx, ty };
-    }
-  };
-
-  const onPointerMove = (e) => {
-    if (!pointers.has(e.pointerId)) return;
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.size >= 2 && pinch) {
-      const mid = midOf([...pointers.values()].slice(0, 2));
-      const next = Math.min(maxScale(), Math.max(fit, pinch.scale * (mid.dist / pinch.dist)));
-      const r = viewRect();
-      scale = next;
-      tx = mid.x - r.left - pinch.worldX * next;
-      ty = mid.y - r.top - pinch.worldY * next;
-      moved = true;
-      apply();
-      return;
-    }
-    if (drag && pointers.size === 1) {
-      const dx = e.clientX - drag.x;
-      const dy = e.clientY - drag.y;
-      if (Math.hypot(dx, dy) > MOVE_PX) moved = true;
-      tx = drag.tx + dx;
-      ty = drag.ty + dy;
-      viewport.classList.add("is-dragging");
-      apply();
-    }
-  };
-
-  const onPointerUp = (e) => {
-    pointers.delete(e.pointerId);
-    if (viewport.hasPointerCapture(e.pointerId)) viewport.releasePointerCapture(e.pointerId);
-    if (pointers.size < 2) pinch = null;
-    if (pointers.size === 1) {
-      const left = [...pointers.entries()][0];
-      drag = { x: left[1].x, y: left[1].y, tx, ty };
-    }
-    if (pointers.size === 0) {
-      drag = null;
-      viewport.classList.remove("is-dragging");
-    }
-  };
-
-  const blockTouch = (e) => {
-    e.preventDefault();
-  };
-
-  const center = () => {
-    const r = viewRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? STEP : 1 / STEP);
   };
 
   const onKey = (e) => {
-    if (e.key === "Escape") return;
-    const c = center();
+    const c = viewCenter();
     if (e.key === "+" || e.key === "=") {
       e.preventDefault();
       zoomAt(c.x, c.y, STEP);
@@ -271,39 +187,67 @@
       zoomAt(c.x, c.y, 1 / STEP);
     } else if (e.key === "0") {
       e.preventDefault();
-      resetView();
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      tx += PAN;
-      apply();
-    } else if (e.key === "ArrowRight") {
-      e.preventDefault();
-      tx -= PAN;
-      apply();
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      ty += PAN;
-      apply();
-    } else if (e.key === "ArrowDown") {
-      e.preventDefault();
-      ty -= PAN;
-      apply();
+      const m = media && media.getBoundingClientRect();
+      if (m) zoomAt(m.left + m.width / 2, m.top + m.height / 2, 1 / scale);
     }
+    // 矢印キーと Esc は、スクロール領域と dialog の標準の動きに任せる
   };
 
-  const isControls = (el) => {
-    if (!el) return false;
-    return !!(el.closest && el.closest('.doc-zoom__close, .doc-zoom__controls, .doc-zoom__btn'));
+  const onImage = (x, y) => {
+    if (!media) return false;
+    const m = media.getBoundingClientRect();
+    return x >= m.left && x <= m.right && y >= m.top && y <= m.bottom;
   };
 
-  const onBackdropClick = (e) => {
-    if (isControls(e.target)) return;
-    if (moved) return;
-    // pointer-events: none のため、図の上でも e.target は viewport になる。
-    // 座標で図の上かどうかを見て、図の外の余白のときだけ閉じる。
-    if (!onImage(e.clientX, e.clientY)) {
-      dialog.close();
+  const onPointerDown = (e) => {
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, outside: !onImage(e.clientX, e.clientY) };
+  };
+
+  const onPointerMove = (e) => {
+    if (!press || press.id !== e.pointerId) return;
+    if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > MOVE_PX) press.moved = true;
+  };
+
+  // 図の外（余白）を押して、動かさずに離したときだけ閉じる。スワイプのあとは閉じない
+  const onClick = (e) => {
+    if (e.target.closest && e.target.closest(".doc-zoom__btn")) return;
+    const p = press;
+    press = null;
+    if (p && (p.moved || !p.outside)) return;
+    // キーボードで押したとき（detail 0）は閉じない
+    if (e.detail === 0) return;
+    if (!onImage(e.clientX, e.clientY)) dialog.close();
+  };
+
+  // マウスでは、つかんで動かす操作でもスクロールできるようにする（タッチはブラウザのスワイプに任せる）
+  let mousePan = null;
+
+  const onMouseDown = (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    if (e.target.closest && e.target.closest(".doc-zoom__btn")) return;
+    mousePan = { id: e.pointerId, x: e.clientX, y: e.clientY, left: viewport.scrollLeft, top: viewport.scrollTop, active: false };
+  };
+
+  const onMouseMove = (e) => {
+    if (!mousePan || mousePan.id !== e.pointerId) return;
+    const dx = e.clientX - mousePan.x;
+    const dy = e.clientY - mousePan.y;
+    if (!mousePan.active) {
+      if (Math.hypot(dx, dy) <= MOVE_PX) return;
+      mousePan.active = true;
+      try { viewport.setPointerCapture(e.pointerId); } catch (_) {}
+      viewport.classList.add("is-dragging");
     }
+    e.preventDefault();
+    viewport.scrollLeft = mousePan.left - dx;
+    viewport.scrollTop = mousePan.top - dy;
+  };
+
+  const onMouseUp = (e) => {
+    if (!mousePan || mousePan.id !== e.pointerId) return;
+    if (mousePan.active && viewport.hasPointerCapture(e.pointerId)) viewport.releasePointerCapture(e.pointerId);
+    viewport.classList.remove("is-dragging");
+    mousePan = null;
   };
 
   const ensureDialog = () => {
@@ -311,10 +255,12 @@
     dialog = document.createElement("dialog");
     dialog.className = "doc-zoom";
     dialog.setAttribute("aria-modal", "true");
+
     closeBtn = document.createElement("button");
     closeBtn.type = "button";
     closeBtn.className = "doc-zoom__btn doc-zoom__close";
     closeBtn.textContent = "閉じる";
+
     const controls = document.createElement("div");
     controls.className = "doc-zoom__controls";
     minusBtn = document.createElement("button");
@@ -328,39 +274,39 @@
     plusBtn.textContent = "＋";
     plusBtn.setAttribute("aria-label", "拡大");
     controls.append(minusBtn, plusBtn);
+
     viewport = document.createElement("div");
     viewport.className = "doc-zoom__viewport";
-    stage = document.createElement("div");
-    stage.className = "doc-zoom__stage";
-    viewport.appendChild(stage);
-    dialog.append(closeBtn, controls, viewport);
+    viewport.tabIndex = 0;
+    canvas = document.createElement("div");
+    canvas.className = "doc-zoom__canvas";
+    viewport.appendChild(canvas);
+    dialog.append(viewport, closeBtn, controls);
     document.body.appendChild(dialog);
 
-    closeBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      dialog.close();
-    });
-    const zoomBy = (factor) => (e) => {
-      e.stopPropagation();
-      const c = center();
+    closeBtn.addEventListener("click", () => dialog.close());
+    const zoomBy = (factor) => () => {
+      const c = viewCenter();
       zoomAt(c.x, c.y, factor);
     };
     minusBtn.addEventListener("click", zoomBy(1 / STEP));
     plusBtn.addEventListener("click", zoomBy(STEP));
     dialog.addEventListener("close", destroy);
-    dialog.addEventListener("click", onBackdropClick);
     dialog.addEventListener("keydown", onKey);
+    dialog.addEventListener("pointerdown", onPointerDown);
+    dialog.addEventListener("pointermove", onPointerMove);
+    dialog.addEventListener("click", onClick);
     viewport.addEventListener("wheel", onWheel, { passive: false });
-    viewport.addEventListener("pointerdown", onPointerDown);
-    viewport.addEventListener("pointermove", onPointerMove);
-    viewport.addEventListener("pointerup", onPointerUp);
-    viewport.addEventListener("pointercancel", onPointerUp);
-    viewport.addEventListener("touchmove", blockTouch, { passive: false });
+    viewport.addEventListener("pointerdown", onMouseDown);
+    viewport.addEventListener("pointermove", onMouseMove);
+    viewport.addEventListener("pointerup", onMouseUp);
+    viewport.addEventListener("pointercancel", onMouseUp);
   };
 
   const open = async (img) => {
     ensureDialog();
     const seq = ++openSeq;
+    opener = img;
     document.documentElement.style.overflow = "hidden";
     const alt = (img.getAttribute("alt") || "図").trim();
     dialog.setAttribute("aria-label", `${alt}（拡大）`);
@@ -373,8 +319,13 @@
     }
     if (seq !== openSeq || !dialog) return;
     if (!dialog.open) dialog.showModal();
-    resetView();
-    closeBtn.focus();
+    scale = 1;
+    minScale = fitScale();
+    applySize();
+    // 左上（フロー図の始まり）から見せる
+    viewport.scrollLeft = 0;
+    viewport.scrollTop = 0;
+    viewport.focus({ preventScroll: true });
   };
 
   document.addEventListener("click", (e) => {
