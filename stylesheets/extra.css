@@ -28,34 +28,35 @@ dialog.doc-zoom {
   margin: 0;
   padding: 0;
   border: none;
-  background: #1a1a1a;
-  color: #fff;
+  background: #f5f5f5;
+  color: #222;
 }
 
 dialog.doc-zoom::backdrop {
-  background: #1a1a1a;
+  background: #f5f5f5;
 }
 
 .doc-zoom__btn {
   min-width: 44px;
   min-height: 44px;
   padding: 0 16px;
-  border: 1px solid #c8c8c8;
+  border: 1px solid #d0d0d0;
   border-radius: 8px;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.94);
   color: #222;
   font: inherit;
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
 .doc-zoom__btn:hover:not(:disabled) {
-  background: #f3f3f3;
+  background: #f0f0f0;
 }
 
 .doc-zoom__btn:focus-visible {
-  outline: 4px solid #000;
+  outline: 2px solid #3f51b5;
   outline-offset: 2px;
 }
 
@@ -66,15 +67,15 @@ dialog.doc-zoom::backdrop {
 
 .doc-zoom__close {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
   z-index: 2;
 }
 
 .doc-zoom__controls {
   position: absolute;
-  right: 16px;
-  bottom: 16px;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
   z-index: 2;
   display: flex;
   gap: 8px;
@@ -86,9 +87,14 @@ dialog.doc-zoom::backdrop {
   font-size: 18px;
 }
 
+[data-md-color-scheme="slate"] dialog.doc-zoom,
+[data-md-color-scheme="slate"] dialog.doc-zoom::backdrop {
+  background: #1e1e1e;
+}
+
 [data-md-color-scheme="slate"] .doc-zoom__btn {
   border-color: #555;
-  background: #2a2a2a;
+  background: rgba(42, 42, 42, 0.94);
   color: #f0f0f0;
 }
 
@@ -96,33 +102,45 @@ dialog.doc-zoom::backdrop {
   background: #3a3a3a;
 }
 
-[data-md-color-scheme="slate"] .doc-zoom__btn:focus-visible {
-  outline-color: #fff;
-}
-
+/* 縦にも横にもスクロールできる。touch-action は既定のままにして、スワイプとピンチをブラウザに任せる */
 .doc-zoom__viewport {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  touch-action: none;
+  overflow: auto;
   cursor: grab;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.doc-zoom__viewport:focus {
+  outline: none;
 }
 
 .doc-zoom__viewport.is-dragging {
   cursor: grabbing;
+  user-select: none;
 }
 
-.doc-zoom__stage {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
-  will-change: transform;
+/* 図が画面より小さいときは中央に置く。大きいときは左上から並べ、スクロールで端まで見られるようにする
+   （中央寄せだけだと、はみ出した左側と上側にスクロールできない） */
+.doc-zoom__canvas {
+  box-sizing: border-box;
+  display: flex;
+  align-items: safe center;
+  justify-content: safe center;
+  width: max-content;
+  height: max-content;
+  min-width: 100%;
+  min-height: 100%;
+  /* 上は「閉じる」ボタン、下は ＋／− ボタンに図が隠れないよう空ける */
+  padding: 68px 12px;
 }
 
 .doc-zoom__media {
   display: block;
-  pointer-events: none;
+  flex: none;
+  max-width: none;
+  background: #fff;
   user-select: none;
   -webkit-user-drag: none;
 }
