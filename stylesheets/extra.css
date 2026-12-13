@@ -48,6 +48,7 @@ dialog.doc-zoom::backdrop {
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
+  touch-action: manipulation;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
@@ -102,14 +103,15 @@ dialog.doc-zoom::backdrop {
   background: #3a3a3a;
 }
 
-/* 縦にも横にもスクロールできる。touch-action は既定のままにして、スワイプとピンチをブラウザに任せる */
+/* 図の動きは JS が transform で行う。touch-action: none で、ブラウザ標準のスクロールや
+   ページ全体のピンチズームを起こさず、指の動きをそのまま JS に渡す */
 .doc-zoom__viewport {
   position: absolute;
   inset: 0;
-  overflow: auto;
-  cursor: grab;
+  overflow: hidden;
+  touch-action: none;
   overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
+  cursor: grab;
 }
 
 .doc-zoom__viewport:focus {
@@ -121,24 +123,15 @@ dialog.doc-zoom::backdrop {
   user-select: none;
 }
 
-/* 図が画面より小さいときは中央に置く。大きいときは左上から並べ、スクロールで端まで見られるようにする
-   （中央寄せだけだと、はみ出した左側と上側にスクロールできない） */
-.doc-zoom__canvas {
-  box-sizing: border-box;
-  display: flex;
-  align-items: safe center;
-  justify-content: safe center;
-  width: max-content;
-  height: max-content;
-  min-width: 100%;
-  min-height: 100%;
-  /* 上は「閉じる」ボタン、下は ＋／− ボタンに図が隠れないよう空ける */
-  padding: 68px 12px;
+.doc-zoom__stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
 }
 
 .doc-zoom__media {
   display: block;
-  flex: none;
   max-width: none;
   background: #fff;
   user-select: none;
