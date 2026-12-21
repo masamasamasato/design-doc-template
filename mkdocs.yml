@@ -72,6 +72,10 @@ nav:
   - GitHub の設定: docs/setup.md
   - 書き方と自動化（AI向け）: docs/guide.md
   - 用語集: 用語集.md
+  - 要件定義書:
+      - 一覧: docs/requirements/index.md
+      - 新しい要件定義書の型: docs/requirements/_template/README.md
+      - ECサイトの要件定義書（記入例）: docs/requirements/ec-site/README.md
   - 業務フロー:
       - 一覧: docs/business/index.md
       - プロフィールを公開する:

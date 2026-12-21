@@ -29,6 +29,7 @@
 | ファイル | 役割 |
 | --- | --- |
 | [用語集.md](用語集.md) | 設計書で使う用語を1か所にまとめています。利用者、セッション、注文の定義がわかります |
+| [docs/requirements/index.md](docs/requirements/index.md) | 要件定義書の入口。一覧から、要件定義書の型と記入例へ進めます |
 | [docs/business/index.md](docs/business/index.md) | 業務フローの入口。各フローの一覧から、個別の流れと使うAPIへ進めます |
 | [apis/index.md](apis/index.md) | API設計書の入口。各APIの一覧から、設計書と変更履歴へ進めます |
 | [tests/index.md](tests/index.md) | テスト項目書の入口。一覧から、単体テストと結合テストの型・記入例と、対象のAPI・業務フローへ進めます |
