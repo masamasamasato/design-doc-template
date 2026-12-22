@@ -2,6 +2,8 @@
 
 （このプロジェクトが何をするかを1〜2行。例：利用者がログインして商品を探し、登録したカードで支払えるECサイトをつくります。）
 
+成果物は Google スライドです。<a href="https://docs.google.com/presentation/d/1H8s1KHz4bfQWT6eW-rLjM4N9AA9zmD9ts4pwzWnBI_M/edit" target="_blank" rel="noopener">要件定義書テンプレート（Google スライド）を開く</a>
+
 ## 目次
 
 - [1. プロジェクト概要](#1-プロジェクト概要)
