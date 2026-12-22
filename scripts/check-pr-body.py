@@ -18,6 +18,10 @@ import re
 import sys
 
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+# Cursor が PR 本文の末尾に付ける案内。人が書いた文ではないので、形の確認から外す
+CURSOR_AGENT_FOOTER = re.compile(
+    r"(?:\n|^)<div><a href=\"https://cursor\.com/agents/[\s\S]*?</div>\s*$"
+)
 FENCE = re.compile(r"^(\s*)(`{3,}|~{3,}).*?^\1\2[ \t]*$", re.DOTALL | re.MULTILINE)
 INLINE_CODE = re.compile(r"(`+)(?!`).+?(?<!`)\1(?!`)")
 HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.*?)(?:\s+#+)?\s*$")
@@ -71,6 +75,7 @@ def strip_comments(text: str) -> str:
 
 def errors_for(body: str) -> list[str]:
     text = strip_comments(body.replace("\r\n", "\n").replace("\r", "\n"))
+    text = CURSOR_AGENT_FOOTER.sub("", text)
     lines = text.split("\n")
     found: list[str] = []
 
