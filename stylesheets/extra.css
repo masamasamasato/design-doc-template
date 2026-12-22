@@ -138,6 +138,23 @@ dialog.doc-zoom::backdrop {
   -webkit-user-drag: none;
 }
 
+/* 要件定義書テンプレートの埋め込み。16:9 で幅に合わせる */
+.requirements-slides-embed {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 1em 0;
+  background: #f5f5f5;
+}
+
+.requirements-slides-embed iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
 @media print {
   dialog.doc-zoom {
     display: none !important;
@@ -145,6 +162,11 @@ dialog.doc-zoom::backdrop {
 
   .md-typeset img[data-doc-zoom="1"] {
     cursor: default;
+  }
+
+  /* PDF と印刷では埋め込みを出さず、上のリンク案内だけを残す */
+  .requirements-slides-embed {
+    display: none !important;
   }
 }
 

@@ -7,7 +7,9 @@ description: 要件定義書を Google スライドで作る。テンプレー�
 
 要件定義書の成果物は Google スライドです。Markdown の `docs/requirements/_template` は章立ての確認用です。新しい要件定義書は、次のテンプレートをコピーして作ります。
 
-テンプレート: https://docs.google.com/presentation/d/1H8s1KHz4bfQWT6eW-rLjM4N9AA9zmD9ts4pwzWnBI_M/edit
+閲覧用テンプレート: https://docs.google.com/presentation/d/1H8s1KHz4bfQWT6eW-rLjM4N9AA9zmD9ts4pwzWnBI_M/preview
+
+埋め込み: https://docs.google.com/presentation/d/1H8s1KHz4bfQWT6eW-rLjM4N9AA9zmD9ts4pwzWnBI_M/embed?start=false&loop=false&delayms=3000
 
 ファイル ID: `1H8s1KHz4bfQWT6eW-rLjM4N9AA9zmD9ts4pwzWnBI_M`
 
@@ -72,6 +74,7 @@ description: 要件定義書を Google スライドで作る。テンプレー�
 
 公開サイトの利用者が迷わないよう、次を守ります。
 
-- [要件定義書の入口](../../../docs/requirements/index.md) と [Markdown の型](../../../docs/requirements/_template/README.md) の上部に、テンプレートを開くリンクを置きます。
-- リンクは新しいタブで開きます。`iframe` で埋め込まないでください。PDF にしたときに枠が崩れたり、真っ白になったりするためです。
+- [要件定義書の入口](../../../docs/requirements/index.md) と [Markdown の型](../../../docs/requirements/_template/README.md) の上部に、閲覧用テンプレートを開くリンクを置きます。公開ページには編集用 URL（`/edit`）を書きません。
+- リンクは新しいタブで開きます。入口ページでは、閲覧用の埋め込みも置きます。
+- 印刷と PDF では、`stylesheets/extra.css` と PDF の印刷用 CSS で埋め込みを隠し、リンク案内だけを残します。
 - 人が読む本文は短くします。作り方の詳細は、このスキルと `docs/guide.md` に置きます。

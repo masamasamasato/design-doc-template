@@ -18,9 +18,36 @@ import re
 import sys
 
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
-# Cursor が PR 本文の末尾に付ける案内。人が書いた文ではないので、形の確認から外す
+# Cursor が PR 本文の末尾に付ける案内。人が書いた文ではないので、形の確認から外す。
+# 先頭の URL と末尾の </div> だけでは見ない。案内のリンクと画像の並びまで一致したときだけ外す。
+_CURSOR_AGENT_ID = r"bc-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+_CURSOR_PICTURE = (
+    r"<picture>"
+    r"<source media=\"\(prefers-color-scheme: dark\)\" srcset=\"https://cursor\.com/assets/images/{dark}\">"
+    r"<source media=\"\(prefers-color-scheme: light\)\" srcset=\"https://cursor\.com/assets/images/{light}\">"
+    r"<img alt=\"{alt}\" width=\"{width}\" height=\"28\" src=\"https://cursor\.com/assets/images/{dark}\">"
+    r"</picture>"
+)
 CURSOR_AGENT_FOOTER = re.compile(
-    r"(?:\n|^)<div><a href=\"https://cursor\.com/agents/[\s\S]*?</div>\s*$"
+    r"(?:\n|^)<div>"
+    r"<a href=\"https://cursor\.com/agents/" + _CURSOR_AGENT_ID
+    + r"\?cursor_ref=pr_footer&(?:amp;)?cursor_cta=open_in_web\">"
+    + _CURSOR_PICTURE.format(
+        dark="open-in-web-dark.png",
+        light="open-in-web-light.png",
+        alt="Open in Web",
+        width="114",
+    )
+    + r"</a>&nbsp;"
+    r"<a href=\"https://cursor\.com/background-agent\?bcId=" + _CURSOR_AGENT_ID
+    + r"&(?:amp;)?cursor_ref=pr_footer&(?:amp;)?cursor_cta=open_in_cursor\">"
+    + _CURSOR_PICTURE.format(
+        dark="open-in-cursor-dark.png",
+        light="open-in-cursor-light.png",
+        alt="Open in Cursor",
+        width="131",
+    )
+    + r"</a>&nbsp;</div>\s*$"
 )
 FENCE = re.compile(r"^(\s*)(`{3,}|~{3,}).*?^\1\2[ \t]*$", re.DOTALL | re.MULTILINE)
 INLINE_CODE = re.compile(r"(`+)(?!`).+?(?<!`)\1(?!`)")

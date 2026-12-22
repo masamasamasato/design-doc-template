@@ -196,7 +196,7 @@ APIの設計書は `apis/<名前>/処理詳細.md` の1本です。入口の `RE
 
 ### 要件定義書の書き方
 
-要件定義書は、プロジェクトの目的、機能、外部連携、非機能、テストの方針を1か所にまとめる入口の文書です。成果物は Google スライドです。テンプレートは [要件定義書テンプレート](https://docs.google.com/presentation/d/1H8s1KHz4bfQWT6eW-rLjM4N9AA9zmD9ts4pwzWnBI_M/edit) です。作り方は `.cursor/skills/requirements-slides/SKILL.md` にあります。1章ごとに短く要点だけを置き、詳細は業務フロー、API設計書、インフラ構成などの別の資料へリンクします。Markdown の章立ては `docs/requirements/_template` です。記入例は [ECサイトの要件定義書](requirements/ec-site/README.md) です。入口の一覧は [要件定義書](requirements/index.md) です。
+要件定義書は、プロジェクトの目的、機能、外部連携、非機能、テストの方針を1か所にまとめる入口の文書です。成果物は Google スライドです。テンプレートは [要件定義書テンプレート](https://docs.google.com/presentation/d/1H8s1KHz4bfQWT6eW-rLjM4N9AA9zmD9ts4pwzWnBI_M/preview) です。作り方は `.cursor/skills/requirements-slides/SKILL.md` にあります。1章ごとに短く要点だけを置き、詳細は業務フロー、API設計書、インフラ構成などの別の資料へリンクします。Markdown の章立ては `docs/requirements/_template` です。記入例は [ECサイトの要件定義書](requirements/ec-site/README.md) です。入口の一覧は [要件定義書](requirements/index.md) です。
 
 基本の章は、次の5つです。どれも必ず書きます。
 
@@ -316,7 +316,7 @@ cp -a docs/business/プロフィールを公開する docs/business/予約を確
 
 コピーした `変更履歴.md` は、「# 変更履歴」の1行だけに戻し、コピー元の履歴の行は消します。`mkdocs.yml` の nav に、新しいフォルダの README と変更履歴を追加します。`docs/business/index.md`、`apis/index.md`、または `tests/index.md` の一覧にも、名前と役割を1行足します。フォルダ名に `/` は使いません。パスが壊れるためです。
 
-新しい要件定義書を足すときは、[要件定義書テンプレート](https://docs.google.com/presentation/d/1H8s1KHz4bfQWT6eW-rLjM4N9AA9zmD9ts4pwzWnBI_M/edit) をコピーして、中身を埋めます。作り方は `.cursor/skills/requirements-slides/SKILL.md` に従います。Markdown でも残すときは、`docs/requirements/_template` をコピーして中身を埋め、先頭のテンプレートへのリンクを、そのプロジェクトの Google スライドの URL に差し替えます。
+新しい要件定義書を足すときは、[要件定義書テンプレート](https://docs.google.com/presentation/d/1H8s1KHz4bfQWT6eW-rLjM4N9AA9zmD9ts4pwzWnBI_M/preview) をコピーして、中身を埋めます。作り方は `.cursor/skills/requirements-slides/SKILL.md` に従います。Markdown でも残すときは、`docs/requirements/_template` をコピーして中身を埋め、先頭のテンプレートへのリンクを、そのプロジェクトの Google スライドの URL に差し替えます。
 
 ```bash
 cp -a docs/requirements/_template docs/requirements/予約サイト
