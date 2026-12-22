@@ -73,6 +73,8 @@ button[title] {{ display: none !important; }}
 .md-content__inner::before {{ display: none !important; }}
 .md-typeset {{ font-size: 10.5pt; }}
 .md-typeset img {{ max-width: 100%; height: auto; }}
+/* 要件定義書の Google スライド埋め込みは PDF に出さない。リンク案内だけを残す */
+.requirements-slides-embed {{ display: none !important; }}
 .md-typeset .pdf-figure img {{ max-width: none !important; }}
 /* 図と、そのすぐ後の出典の注記（「ソース」「出典」で始まる段落）は同じページに置く */
 .pdf-figure {{ break-inside: avoid; }}
